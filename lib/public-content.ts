@@ -1,0 +1,241 @@
+import "server-only";
+
+import { cacheLife, cacheTag } from "next/cache";
+import { cache } from "react";
+import { listPublished, readPage, readSettings } from "@/cms/content";
+import { text, mediaValue } from "@/cms/text";
+import type { Entry } from "@/cms/types";
+import {
+  assets,
+  ceilingFamilies,
+  getFamily,
+  getProduct,
+  getProject,
+  otherProducts,
+  products as catalogProducts,
+  projects as catalogProjects,
+  wallFamilies,
+  type Family,
+  type Product,
+  type Project,
+} from "@/lib/catalog";
+
+const SETTINGS = {
+  siteName: "Luft Acoustic Solutions",
+  email: "hola@luft.eu",
+  address: "Ciudad de México, MX",
+  instagram: "https://www.instagram.com/luft.eu/",
+  facebook: "https://www.facebook.com/",
+};
+
+const HOME = {
+  eyebrow: "Nuestra filosofía",
+  title: "Acústica funcional con intención estética.",
+  body: "Somos una marca que ofrece soluciones acústicas fabricadas a base de paneles de fibra de poliéster con PET reciclado, en grosor de 12 mm, ideal para muros, plafones, particiones o incluso luminarias decorativas. Contamos con una amplia gama de colores y acabados con imitación de madera impresa, instalación sencilla, excelentes índices de NRC y certificaciones.",
+  image: assets.philosophy,
+  imageAlt: "Corporativo Farmacias del Ahorro — instalación Macrocell",
+};
+
+function linesOf(value: unknown) {
+  if (typeof value !== "string") return [];
+  return value
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+function stringField(data: Record<string, unknown>, key: string, fallback = "") {
+  if (!(key in data)) return fallback;
+  const value = data[key];
+  return typeof value === "string" ? value : fallback;
+}
+
+function specsOf(value: unknown) {
+  return linesOf(value).map((line) => {
+    const index = line.indexOf(":");
+    if (index === -1) return { label: line, value: "" };
+    return { label: line.slice(0, index).trim(), value: line.slice(index + 1).trim() };
+  });
+}
+
+function productFrom(entry: Entry): Product {
+  const base = getProduct(entry.slug);
+  const cover = mediaValue(entry.data.cover)?.url || base?.coverImg || "";
+  const image = mediaValue(entry.data.image)?.url || base?.imgSrc || cover;
+  const category = entry.data.category;
+  const safeCategory =
+    category === "ceiling" || category === "wall" || category === "other"
+      ? category
+      : (base?.category ?? "ceiling");
+  const benefits = linesOf(entry.data.benefits);
+  const install = linesOf(entry.data.install);
+  const dimensions = linesOf(entry.data.dimensions);
+  const certifications = linesOf(entry.data.certifications);
+  const specs = specsOf(entry.data.specs);
+
+  return {
+    id: entry.slug,
+    name: text(entry.data.title) || base?.name || entry.slug,
+    desc: text(entry.data.summary) || base?.desc || "",
+    details: text(entry.data.body) || base?.details || "",
+    imgSrc: image,
+    coverImg: cover,
+    category: safeCategory,
+    categoryLabel: stringField(entry.data, "category_label", base?.categoryLabel ?? ""),
+    productType: stringField(entry.data, "product_type", base?.productType ?? "") || undefined,
+    benefits: benefits.length ? benefits : base?.benefits,
+    installSystem: install.length ? install : base?.installSystem,
+    dimensions: dimensions.length ? dimensions : base?.dimensions,
+    peralte: stringField(entry.data, "peralte", base?.peralte ?? "") || undefined,
+    designs: base?.designs,
+    certifications: certifications.length ? certifications : base?.certifications,
+    specsTable: specs.length ? specs : base?.specsTable,
+    colorRenders: base?.colorRenders,
+  };
+}
+
+function familyFrom(entry: Entry): Family {
+  const base = getFamily(entry.slug);
+  const ids = linesOf(entry.data.product_ids);
+  const category = entry.data.category === "wall" || entry.data.category === "ceiling" ? entry.data.category : (base?.category ?? "ceiling");
+  return {
+    id: entry.slug,
+    name: text(entry.data.title) || base?.name || entry.slug,
+    category,
+    coverImg: mediaValue(entry.data.cover)?.url || base?.coverImg || "",
+    desc: text(entry.data.summary) || base?.desc || "",
+    productIds: ids.length ? ids : (base?.productIds ?? []),
+  };
+}
+
+function projectFrom(entry: Entry): Project {
+  const base = getProject(entry.slug);
+  const tags = stringField(entry.data, "tags")
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+  const constructora = stringField(entry.data, "constructora", base?.constructora ?? "");
+  return {
+    id: entry.slug,
+    name: text(entry.data.title) || base?.name || entry.slug,
+    location: stringField(entry.data, "location", base?.location ?? ""),
+    diseno: stringField(entry.data, "diseno", base?.diseno ?? ""),
+    constructora: constructora || undefined,
+    panelAcustico: stringField(entry.data, "panel", base?.panelAcustico ?? ""),
+    soluciones: stringField(entry.data, "soluciones", base?.soluciones ?? ""),
+    tags: tags.length ? tags : (base?.tags ?? []),
+    imgSrc: mediaValue(entry.data.cover)?.url || base?.imgSrc || "",
+    wide: typeof entry.data.wide === "boolean" ? entry.data.wide : (base?.wide ?? false),
+    descripcion: text(entry.data.body) || base?.descripcion || "",
+  };
+}
+
+async function publishedOr<T>(type: string, map: (entry: Entry) => T, fallback: T[]) {
+  const entries = await listPublished(type);
+  if (entries.length === 0) return fallback;
+  return entries.map(map);
+}
+
+export const loadProducts = cache(async () => {
+  "use cache";
+  cacheTag("cms");
+  cacheLife("minutes");
+  return publishedOr("product", productFrom, catalogProducts);
+});
+
+export const loadFamilies = cache(async () => {
+  "use cache";
+  cacheTag("cms");
+  cacheLife("minutes");
+  return publishedOr("family", familyFrom, [...ceilingFamilies, ...wallFamilies]);
+});
+
+export const loadProjects = cache(async () => {
+  "use cache";
+  cacheTag("cms");
+  cacheLife("minutes");
+  return publishedOr("project", projectFrom, catalogProjects);
+});
+
+export const loadNav = cache(async () => {
+  const [families, products] = await Promise.all([loadFamilies(), loadProducts()]);
+  const ready = products.find((product) => product.category === "other") ?? otherProducts[0];
+  return {
+    ceiling: families.filter((family) => family.category === "ceiling"),
+    wall: families.filter((family) => family.category === "wall"),
+    ready: ready
+      ? {
+          id: ready.id,
+          name: ready.name,
+          desc: ready.desc,
+          coverImg: ready.coverImg || assets.wallsCover,
+        }
+      : {
+          id: "table-screens",
+          name: "Table Screens",
+          desc: "Divisor acústico curvo de fieltro para espacios de trabajo",
+          coverImg: assets.wallsCover,
+        },
+  };
+});
+
+export const loadSettings = cache(async () => {
+  "use cache";
+  cacheTag("cms");
+  cacheLife("minutes");
+  const data = await readSettings();
+  if (!data || Object.keys(data).length === 0) return SETTINGS;
+  return {
+    siteName: stringField(data, "site_name", SETTINGS.siteName) || SETTINGS.siteName,
+    email: stringField(data, "email", SETTINGS.email),
+    address: stringField(data, "address", SETTINGS.address),
+    instagram: stringField(data, "instagram", SETTINGS.instagram),
+    facebook: stringField(data, "facebook", SETTINGS.facebook),
+  };
+});
+
+export const loadHome = cache(async () => {
+  "use cache";
+  cacheTag("cms");
+  cacheLife("minutes");
+  const page = await readPage("home");
+  const data = page?.data;
+  if (!data) return HOME;
+  const cover = mediaValue(data.cover);
+  return {
+    eyebrow: text(data.eyebrow) || HOME.eyebrow,
+    title: text(data.title) || HOME.title,
+    body: text(data.subtitle) || HOME.body,
+    image: cover?.url || HOME.image,
+    imageAlt: cover?.alt || HOME.imageAlt,
+  };
+});
+
+export async function loadProduct(slug: string) {
+  const items = await loadProducts();
+  return items.find((product) => product.id === slug) ?? null;
+}
+
+export async function loadProject(slug: string) {
+  const items = await loadProjects();
+  return items.find((project) => project.id === slug) ?? null;
+}
+
+export async function loadFamily(slug: string) {
+  const items = await loadFamilies();
+  return items.find((family) => family.id === slug) ?? null;
+}
+
+export function productsIn(family: Family, products: Product[]) {
+  return family.productIds
+    .map((id) => products.find((product) => product.id === id))
+    .filter((product): product is Product => Boolean(product));
+}
+
+export function productsByCategory(products: Product[]) {
+  return {
+    ceiling: products.filter((product) => product.category === "ceiling"),
+    wall: products.filter((product) => product.category === "wall"),
+    other: products.filter((product) => product.category === "other"),
+  };
+}

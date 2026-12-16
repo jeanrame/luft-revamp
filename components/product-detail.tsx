@@ -1,0 +1,388 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { SplitName } from "@/components/split-name";
+import { baffleSlimVariants, colors, type Product } from "@/lib/catalog";
+
+const downloads = [
+  { label: "Ficha Técnica", sub: "PDF — 2.4 MB", icon: "📄" },
+  { label: "Plano CAD (DWG)", sub: "DWG — 890 KB", icon: "📐" },
+  { label: "Guía de Instalación", sub: "PDF — 1.8 MB", icon: "📋" },
+];
+
+export function ProductDetail({ product, related }: { product: Product; related: Product[] }) {
+  const [colorIndex, setColorIndex] = useState(0);
+  const [cut, setCut] = useState<"simple" | "wave" | "zigzag">("simple");
+  const [suspension, setSuspension] = useState<"simple" | "rack">("simple");
+  const [density, setDensity] = useState<"soft" | "medium" | "high" | null>(null);
+  const color = colors[colorIndex];
+
+  const displayName = useMemo(() => {
+    if (product.id !== "baffle-slim") return product.name;
+    if (suspension === "rack") {
+      if (cut === "wave") return "Baffle Rack Wave";
+      if (cut === "zigzag") return "Baffle Rack ZigZag";
+      return "Baffle Rack Slim";
+    }
+    if (cut === "wave") return "Baffle Slim Wave";
+    if (cut === "zigzag") return "Baffle Slim ZigZag";
+    return "Baffle Slim";
+  }, [product, cut, suspension]);
+
+  const details =
+    product.id === "baffle-slim" && suspension === "rack"
+      ? `${product.details} Sistema de suspensión tipo T que permite instalar varios baffles por módulo en parrilla.`
+      : product.details;
+
+  const densityNote =
+    product.id !== "wall-panel" || density === null
+      ? ""
+      : density === "soft"
+        ? "Panel con diseño ranurado que abarca del 1 al 15% de la placa."
+        : density === "medium"
+          ? "Panel con diseño ranurado que abarca del 15 al 40% de la placa."
+          : "Panel con diseño ranurado que abarca del 40 al 60% de la placa.";
+
+  const image = resolveImage(product, color.label, cut, suspension);
+  const specs = product.specsTable ?? [
+    { label: "NRC", value: "0.55 – 0.60" },
+    { label: "Material", value: "Fibra de poliéster" },
+    { label: "Espesor", value: "12 mm" },
+  ];
+  const quote = `/nosotros?interes=${encodeURIComponent(displayName)}#contacto`;
+
+  return (
+    <main className="min-h-screen bg-background pt-16">
+      <div className="mx-auto flex max-w-[1800px] items-center gap-2 border-b border-border px-10 py-5 text-muted lg:px-20">
+        <Link href="/" className="text-xs transition-colors hover:text-foreground">
+          Inicio
+        </Link>
+        <span className="text-xs opacity-40">/</span>
+        <Link href="/productos" className="text-xs transition-colors hover:text-foreground">
+          Productos
+        </Link>
+        <span className="text-xs opacity-40">/</span>
+        <span className="text-xs text-foreground">{displayName}</span>
+      </div>
+
+      <section className="mx-auto max-w-[1800px] px-10 py-14 lg:px-20">
+        <div className="grid items-start gap-16 lg:grid-cols-[420px_1fr]">
+          <div className="space-y-8 lg:sticky lg:top-24">
+            <div>
+              <span className="mb-1 block text-[9px] tracking-[0.3em] text-muted uppercase">
+                {product.categoryLabel}
+              </span>
+              {product.productType && (
+                <span className="mb-4 block text-[9px] tracking-[0.2em] text-muted/60 uppercase">
+                  {product.productType}
+                </span>
+              )}
+              <h1 className="mb-4 text-5xl leading-none font-bold">
+                <SplitName name={displayName} />
+              </h1>
+              <p className="text-sm leading-relaxed text-muted">{details}</p>
+            </div>
+
+            <div className="grid grid-cols-3 border border-border">
+              {[
+                { label: "NRC", val: "0.55–0.60" },
+                { label: "SCS", val: "V7-0" },
+                { label: "Fuego", val: "B-s1,d0" },
+              ].map((item) => (
+                <div key={item.label} className="border-r border-border px-4 py-4 text-center last:border-r-0">
+                  <p className="font-display text-xl font-bold">{item.val}</p>
+                  <p className="mt-1 text-[9px] tracking-widest text-muted uppercase">{item.label}</p>
+                </div>
+              ))}
+            </div>
+
+            <div>
+              <p className="mb-3 text-[9px] tracking-[0.25em] text-muted uppercase">
+                Color seleccionado — <span className="text-foreground">{color.label}</span>
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {colors.map((item, index) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    title={item.label}
+                    onClick={() => setColorIndex(index)}
+                    className="relative h-9 w-9 shrink-0 overflow-hidden transition-all hover:scale-110"
+                    style={{
+                      border:
+                        colorIndex === index
+                          ? "2px solid var(--foreground)"
+                          : "1px solid var(--border)",
+                      outline: colorIndex === index ? "2px solid var(--background)" : "none",
+                      outlineOffset: colorIndex === index ? "-4px" : "0",
+                    }}
+                  >
+                    <img src={item.swatch} alt={item.label} className="absolute inset-0 h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {product.id === "baffle-slim" && (
+              <OptionGroup
+                label="Tipo de corte"
+                options={[
+                  ["simple", "Simple"],
+                  ["wave", "Wave"],
+                  ["zigzag", "Zigzag"],
+                ]}
+                value={cut}
+                onChange={(value) => setCut(value as typeof cut)}
+              />
+            )}
+            {(product.id === "baffle-slim" || product.id === "baffle-box") && (
+              <OptionGroup
+                label="Suspensión"
+                options={[
+                  ["simple", "Simple"],
+                  ["rack", "Rack"],
+                ]}
+                value={suspension}
+                onChange={(value) => setSuspension(value as typeof suspension)}
+              />
+            )}
+            {product.id === "macrocell-grid" && (
+              <div>
+                <p className="mb-3 text-[9px] tracking-[0.25em] text-muted uppercase">
+                  Disponible en las siguientes medidas estándar
+                </p>
+                <ul className="space-y-1.5">
+                  {["10×10 cm", "20×20 cm", "30×30 cm", "60×60 cm"].map((size) => (
+                    <li key={size} className="flex items-center gap-2 text-sm text-muted">
+                      <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-foreground" />
+                      {size}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {product.id === "wall-panel" && (
+              <div>
+                <p className="mb-3 text-[9px] tracking-[0.25em] text-muted uppercase">
+                  Densidad
+                  {density
+                    ? ` — ${density === "soft" ? "Soft" : density === "medium" ? "Medium" : "High"} Density`
+                    : ""}
+                </p>
+                <OptionGroup
+                  options={[
+                    ["soft", "Soft Density"],
+                    ["medium", "Medium Density"],
+                    ["high", "High Density"],
+                  ]}
+                  value={density ?? ""}
+                  onChange={(value) => setDensity(value as typeof density)}
+                />
+                {densityNote && <p className="mt-3 text-xs leading-relaxed text-muted">{densityNote}</p>}
+              </div>
+            )}
+
+            <div className="space-y-3 pt-2">
+              <Link
+                href={quote}
+                className="group flex w-full items-center justify-center gap-2 bg-foreground py-4 text-sm font-medium text-white transition-opacity hover:opacity-80"
+              >
+                Solicitar cotización
+                <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+              </Link>
+              <Link
+                href="/configurador"
+                className="block w-full border border-border py-3.5 text-center text-sm transition-colors hover:border-foreground"
+              >
+                Configura el producto
+              </Link>
+            </div>
+          </div>
+
+          <div className="mx-auto w-4/5">
+            <div className="relative aspect-square overflow-hidden bg-secondary">
+              <img
+                src={image}
+                alt={`${displayName} — ${color.label}`}
+                className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-border">
+        <div className="mx-auto grid max-w-[1800px] gap-16 px-10 py-20 lg:grid-cols-2 lg:px-20">
+          <div>
+            <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">Descripción</p>
+            <p className="text-sm leading-relaxed text-muted">{details}</p>
+            {densityNote && <p className="mt-3 text-sm leading-relaxed text-muted">{densityNote}</p>}
+          </div>
+          {product.benefits && (
+            <div>
+              <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">Beneficios</p>
+              <div className="space-y-4">
+                {product.benefits.map((benefit) => (
+                  <div key={benefit} className="flex items-center gap-3">
+                    <div className="h-1.5 w-1.5 shrink-0 rounded-full bg-foreground" />
+                    <p className="text-sm text-muted">{benefit}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="border-t border-border bg-secondary/40">
+        <div className="mx-auto max-w-[1800px] px-10 py-20 lg:px-20">
+          <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">
+            Especificaciones técnicas
+          </p>
+          <h2 className="font-display mb-10 text-3xl font-bold">Datos técnicos</h2>
+          <div className="grid border border-border lg:grid-cols-2">
+            {specs.map((spec) => (
+              <div
+                key={spec.label}
+                className="flex items-center justify-between border-r border-b border-border px-6 py-4"
+              >
+                <span className="text-xs text-muted">{spec.label}</span>
+                <span className="text-sm font-medium">{spec.value}</span>
+              </div>
+            ))}
+          </div>
+          {product.designs && (
+            <div className="mt-12">
+              <p className="mb-6 text-[9px] tracking-[0.3em] text-muted uppercase">
+                Diseños disponibles
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {product.designs.map((design) => (
+                  <span key={design} className="border border-border px-4 py-2 text-sm">
+                    {design}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          {product.certifications && (
+            <div className="mt-12">
+              <p className="mb-6 text-[9px] tracking-[0.3em] text-muted uppercase">Certificaciones</p>
+              <div className="flex flex-wrap gap-3">
+                {product.certifications.map((item) => (
+                  <span key={item} className="bg-black px-5 py-3 text-sm font-medium text-white">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1800px] border-t border-border px-10 py-20 lg:px-20">
+        <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">Recursos</p>
+        <h2 className="font-display mb-10 text-3xl font-bold">Descargas</h2>
+        <div className="grid grid-cols-1 gap-[15px] sm:grid-cols-2 lg:grid-cols-3">
+          {downloads.map((item) => (
+            <div
+              key={item.label}
+              className="flex items-center gap-4 border border-border bg-background p-5 text-left"
+            >
+              <span className="shrink-0 text-2xl">{item.icon}</span>
+              <div>
+                <p className="text-sm font-medium">{item.label}</p>
+                <p className="mt-0.5 text-xs text-muted">{item.sub}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1800px] border-t border-border px-10 py-20 lg:px-20">
+        <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">
+          También te puede interesar
+        </p>
+        <h2 className="font-display mb-10 text-3xl font-bold">Productos relacionados</h2>
+        <div className="grid grid-cols-1 gap-[15px] sm:grid-cols-3">
+          {related.map((item) => (
+            <Link key={item.id} href={`/producto/${item.id}`} className="group">
+              <div className="relative aspect-[4/3] overflow-hidden bg-secondary p-[14%]">
+                <img
+                  src={item.coverImg}
+                  alt={item.name}
+                  className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+              <div className="pt-4">
+                <h3 className="mb-1 text-lg font-bold">
+                  <SplitName name={item.name} />
+                </h3>
+                <p className="line-clamp-2 text-sm text-muted">{item.desc}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function OptionGroup({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label?: string;
+  options: string[][];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div>
+      {label && (
+        <p className="mb-3 text-[9px] tracking-[0.25em] text-muted uppercase">{label}</p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {options.map(([id, text]) => {
+          const active = value === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onChange(id)}
+              className={`border px-4 py-2 text-xs transition-colors ${
+                active
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border text-muted hover:border-foreground hover:text-foreground"
+              }`}
+            >
+              {text}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function resolveImage(
+  product: Product,
+  color: string,
+  cut: "simple" | "wave" | "zigzag",
+  suspension: "simple" | "rack",
+) {
+  if (product.id === "baffle-slim") {
+    if (suspension === "rack" && cut === "wave") return baffleSlimVariants.rackWave;
+    if (suspension === "rack" && cut === "zigzag") return baffleSlimVariants.rackZigzag;
+    if (suspension === "rack") return baffleSlimVariants.rack;
+    if (cut === "wave") return baffleSlimVariants.wave;
+    if (cut === "zigzag") return baffleSlimVariants.zigzag;
+    return baffleSlimVariants.simple;
+  }
+  if (product.id === "baffle-box" && suspension === "rack") return baffleSlimVariants.rackBox;
+  return product.colorRenders?.[color] ?? product.coverImg ?? product.imgSrc;
+}

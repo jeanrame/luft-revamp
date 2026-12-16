@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fafaf8;
+  --foreground: #1c1917;
+  --muted: #78716c;
+  --border: rgba(28, 25, 23, 0.1);
+  --secondary: #ede9e3;
+  --card: #f5f3ef;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-secondary: var(--secondary);
+  --color-card: var(--card);
+  --font-sans: var(--font-grotesk);
+  --font-serif: var(--font-fraunces);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-grotesk), "Space Grotesk", sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-fraunces), Fraunces, serif;
+}
+
+.font-body {
+  font-family: var(--font-grotesk), "Space Grotesk", sans-serif;
+}
+
+@media (max-width: 1023px) {
+  .solutions-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .solutions-grid > a {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    aspect-ratio: 4 / 3;
+    min-height: 240px;
+  }
+}
