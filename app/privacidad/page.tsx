@@ -9,8 +9,9 @@ export default function PrivacidadPage() {
       <h1 className="font-display mb-8 text-5xl font-bold">Privacidad</h1>
       <div className="space-y-4 text-sm leading-relaxed text-muted">
         <p>
-          Luft Acoustic Solutions trata los datos que nos compartes — nombre, empresa y tipo de
-          proyecto — solo para responder a tu solicitud y dar seguimiento comercial.
+          Luft Acoustic Solutions trata los datos del formulario de contacto — nombre, correo,
+          empresa, tipo de proyecto, producto de interés, color, ciudad y país — solo para
+          responder a tu solicitud y dar seguimiento comercial.
         </p>
         <p>
           No vendemos esa información. Puedes pedir acceso, corrección o eliminación escribiendo a

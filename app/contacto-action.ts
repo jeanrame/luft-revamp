@@ -13,15 +13,25 @@ export async function submitContact(_prev: LeadResult | null, formData: FormData
   const empresa = String(formData.get("empresa") ?? "").trim();
   const tipo = String(formData.get("tipo") ?? "").trim();
   const interes = String(formData.get("interes") ?? "").trim();
+  const color = String(formData.get("color") ?? "").trim();
+  const ciudad = String(formData.get("ciudad") ?? "").trim();
+  const pais = String(formData.get("pais") ?? "").trim();
 
   if (nombre.length < 1 || nombre.length > 160) return { ok: false, error: "Escribe tu nombre." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Escribe un correo válido." };
   if (!tipo) return { ok: false, error: "Selecciona el tipo de proyecto." };
+  if (ciudad.length < 1 || ciudad.length > 80) return { ok: false, error: "Escribe tu ciudad." };
+  if (pais.length < 1 || pais.length > 80) return { ok: false, error: "Escribe tu país." };
+  if (formData.get("privacidad") !== "1") return { ok: false, error: "Acepta el aviso de privacidad para enviar." };
 
   const message = [
     `Tipo de proyecto: ${tipo}`,
     empresa ? `Empresa: ${empresa}` : "",
+    `Ciudad: ${ciudad}`,
+    `País: ${pais}`,
     interes ? `Artículo de interés: ${interes}` : "",
+    color ? `Color: ${color.slice(0, 80)}` : "",
+    "Aceptó el aviso de privacidad.",
   ]
     .filter(Boolean)
     .join("\n");

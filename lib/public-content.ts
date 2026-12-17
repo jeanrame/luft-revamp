@@ -58,6 +58,37 @@ function specsOf(value: unknown) {
   });
 }
 
+const DEFAULT_HIGHLIGHTS = [
+  { label: "NRC", value: "0.55–0.60" },
+  { label: "SCS", value: "V7-0" },
+  { label: "Fuego", value: "B-s1,d0" },
+];
+
+const DOWNLOAD_IDS = ["sheet", "cad", "guide"] as const;
+
+const DEFAULT_DOWNLOADS = [
+  { id: "sheet" as const, label: "Ficha Técnica", sub: "PDF — 2.4 MB" },
+  { id: "cad" as const, label: "Plano CAD (DWG)", sub: "DWG — 890 KB" },
+  { id: "guide" as const, label: "Guía de Instalación", sub: "PDF — 1.8 MB" },
+];
+
+function highlightsOf(value: unknown) {
+  const rows = specsOf(value).filter((row) => row.label && row.value);
+  return rows.length ? rows : DEFAULT_HIGHLIGHTS;
+}
+
+function downloadsOf(value: unknown) {
+  const rows = specsOf(value).filter((row) => row.label);
+  const source = rows.length
+    ? rows.map((row) => ({ label: row.label, sub: row.value }))
+    : DEFAULT_DOWNLOADS;
+  return source.slice(0, DOWNLOAD_IDS.length).map((row, index) => ({
+    id: DOWNLOAD_IDS[index],
+    label: row.label,
+    sub: row.sub,
+  }));
+}
+
 function productFrom(entry: Entry): Product {
   const base = getProduct(entry.slug);
   const cover = mediaValue(entry.data.cover)?.url || base?.coverImg || "";
@@ -87,9 +118,25 @@ function productFrom(entry: Entry): Product {
     installSystem: install.length ? install : base?.installSystem,
     dimensions: dimensions.length ? dimensions : base?.dimensions,
     peralte: stringField(entry.data, "peralte", base?.peralte ?? "") || undefined,
-    designs: base?.designs,
+    designs: linesOf(entry.data.designs).length ? linesOf(entry.data.designs) : base?.designs,
     certifications: certifications.length ? certifications : base?.certifications,
     specsTable: specs.length ? specs : base?.specsTable,
+    highlights: highlightsOf(entry.data.highlights),
+    downloads: downloadsOf(entry.data.downloads),
+    show: {
+      highlights: entry.data.show_highlights !== false,
+      colors: entry.data.show_colors !== false,
+      description: entry.data.show_description !== false,
+      benefits: entry.data.show_benefits !== false,
+      specs: entry.data.show_specs !== false,
+      designs: entry.data.show_designs !== false,
+      certifications: entry.data.show_certifications !== false,
+      downloads: entry.data.show_downloads !== false,
+      downloadSheet: entry.data.show_download_sheet !== false,
+      downloadCad: entry.data.show_download_cad !== false,
+      downloadGuide: entry.data.show_download_guide !== false,
+      related: entry.data.show_related !== false,
+    },
     colorRenders: base?.colorRenders,
   };
 }

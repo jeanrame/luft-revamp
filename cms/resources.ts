@@ -16,7 +16,7 @@ type FieldBase = {
 export type Field =
   | (FieldBase & { type: "text" | "textarea" | "slug" | "url" | "email"; i18n?: boolean; max?: number; rows?: number })
   | (FieldBase & { type: "number"; min?: number; max?: number })
-  | (FieldBase & { type: "boolean" })
+  | (FieldBase & { type: "boolean"; defaultOn?: boolean })
   | (FieldBase & { type: "select"; options: Option[] })
   | (FieldBase & { type: "status" })
   | (FieldBase & { type: "datetime" })
@@ -262,11 +262,38 @@ function builtInResources(): Resource[] {
               wide: true,
               help: "Si la dejas vacía, el sitio usa la portada.",
             },
+            {
+              name: "highlights",
+              label: "Indicadores",
+              type: "textarea",
+              rows: 3,
+              wide: true,
+              help: "Los tres datos junto al título. Una línea por dato: Etiqueta: valor.",
+            },
+            {
+              name: "show_highlights",
+              label: "Mostrar indicadores",
+              type: "boolean",
+              defaultOn: true,
+            },
+            {
+              name: "show_colors",
+              label: "Mostrar colores",
+              type: "boolean",
+              defaultOn: true,
+            },
+            {
+              name: "show_description",
+              label: "Mostrar descripción",
+              type: "boolean",
+              defaultOn: true,
+              help: "El texto sale del campo Texto, arriba.",
+            },
             { name: "benefits", label: "Beneficios", type: "textarea", rows: 5, wide: true, help: "Uno por línea." },
+            { name: "show_benefits", label: "Mostrar beneficios", type: "boolean", defaultOn: true },
             { name: "install", label: "Sistema de instalación", type: "textarea", rows: 5, wide: true, help: "Uno por línea." },
             { name: "dimensions", label: "Dimensiones", type: "textarea", rows: 4, wide: true, help: "Una por línea." },
             { name: "peralte", label: "Espesor", type: "text", max: 120 },
-            { name: "certifications", label: "Certificaciones", type: "textarea", rows: 5, wide: true, help: "Una por línea." },
             {
               name: "specs",
               label: "Ficha técnica",
@@ -275,6 +302,24 @@ function builtInResources(): Resource[] {
               wide: true,
               help: "Una línea por dato, con el formato Etiqueta: valor.",
             },
+            { name: "show_specs", label: "Mostrar datos técnicos", type: "boolean", defaultOn: true },
+            { name: "designs", label: "Diseños", type: "textarea", rows: 4, wide: true, help: "Uno por línea." },
+            { name: "show_designs", label: "Mostrar diseños", type: "boolean", defaultOn: true },
+            { name: "certifications", label: "Certificaciones", type: "textarea", rows: 5, wide: true, help: "Una por línea." },
+            { name: "show_certifications", label: "Mostrar certificaciones", type: "boolean", defaultOn: true },
+            {
+              name: "downloads",
+              label: "Descargas",
+              type: "textarea",
+              rows: 4,
+              wide: true,
+              help: "Tres líneas, en este orden: ficha, CAD y guía. Formato Nombre: detalle.",
+            },
+            { name: "show_downloads", label: "Mostrar descargas", type: "boolean", defaultOn: true },
+            { name: "show_download_sheet", label: "Mostrar ficha técnica", type: "boolean", defaultOn: true },
+            { name: "show_download_cad", label: "Mostrar plano CAD", type: "boolean", defaultOn: true },
+            { name: "show_download_guide", label: "Mostrar guía de instalación", type: "boolean", defaultOn: true },
+            { name: "show_related", label: "Mostrar productos relacionados", type: "boolean", defaultOn: true },
           ],
           [{ key: "category", label: "Categoría" }],
         ),

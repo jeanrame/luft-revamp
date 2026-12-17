@@ -2,15 +2,24 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SplitName } from "@/components/split-name";
 import { baffleSlimVariants, colors, type Product } from "@/lib/catalog";
 
-const downloads = [
-  { label: "Ficha Técnica", sub: "PDF — 2.4 MB", icon: "📄" },
-  { label: "Plano CAD (DWG)", sub: "DWG — 890 KB", icon: "📐" },
-  { label: "Guía de Instalación", sub: "PDF — 1.8 MB", icon: "📋" },
-];
+const fallbackShow = {
+  highlights: true,
+  colors: true,
+  description: true,
+  benefits: true,
+  specs: true,
+  designs: true,
+  certifications: true,
+  downloads: true,
+  downloadSheet: true,
+  downloadCad: true,
+  downloadGuide: true,
+  related: true,
+};
 
 export function ProductDetail({ product, related }: { product: Product; related: Product[] }) {
   const [colorIndex, setColorIndex] = useState(0);
@@ -45,26 +54,46 @@ export function ProductDetail({ product, related }: { product: Product; related:
           ? "Panel con diseño ranurado que abarca del 15 al 40% de la placa."
           : "Panel con diseño ranurado que abarca del 40 al 60% de la placa.";
 
-  const image = resolveImage(product, color.label, cut, suspension);
+  const show = product.show ?? fallbackShow;
+  const image = resolveImage(product, show.colors ? color.label : "", cut, suspension);
   const specs = product.specsTable ?? [
     { label: "NRC", value: "0.55 – 0.60" },
     { label: "Material", value: "Fibra de poliéster" },
     { label: "Espesor", value: "12 mm" },
   ];
-  const quote = `/nosotros?interes=${encodeURIComponent(displayName)}#contacto`;
+  const highlights = product.highlights ?? [
+    { label: "NRC", value: "0.55–0.60" },
+    { label: "SCS", value: "V7-0" },
+    { label: "Fuego", value: "B-s1,d0" },
+  ];
+  const downloads = (product.downloads ?? [
+    { id: "sheet" as const, label: "Ficha Técnica", sub: "PDF — 2.4 MB" },
+    { id: "cad" as const, label: "Plano CAD (DWG)", sub: "DWG — 890 KB" },
+    { id: "guide" as const, label: "Guía de Instalación", sub: "PDF — 1.8 MB" },
+  ]).filter((item) => {
+    if (item.id === "sheet") return show.downloadSheet;
+    if (item.id === "cad") return show.downloadCad;
+    return show.downloadGuide;
+  });
+  const quoteParams = new URLSearchParams({ interes: displayName });
+  if (show.colors && color.label) quoteParams.set("color", color.label);
+  const quote = `/nosotros?${quoteParams.toString()}#contacto`;
+  const showDescription = show.description && Boolean(details);
+  const showBenefits = show.benefits && Boolean(product.benefits?.length);
+  const showSpecs = show.specs && specs.length > 0;
+  const showDesigns = show.designs && Boolean(product.designs?.length);
+  const showCertifications = show.certifications && Boolean(product.certifications?.length);
 
   return (
     <main className="min-h-screen bg-background pt-16">
-      <div className="mx-auto flex max-w-[1800px] items-center gap-2 border-b border-border px-10 py-5 text-muted lg:px-20">
-        <Link href="/" className="text-xs transition-colors hover:text-foreground">
-          Inicio
-        </Link>
-        <span className="text-xs opacity-40">/</span>
-        <Link href="/productos" className="text-xs transition-colors hover:text-foreground">
+      <div className="mx-auto max-w-[1800px] border-b border-border px-10 py-5 lg:px-20">
+        <Link
+          href="/productos"
+          className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-foreground"
+        >
+          <ArrowLeft size={14} />
           Productos
         </Link>
-        <span className="text-xs opacity-40">/</span>
-        <span className="text-xs text-foreground">{displayName}</span>
       </div>
 
       <section className="mx-auto max-w-[1800px] px-10 py-14 lg:px-20">
@@ -85,19 +114,21 @@ export function ProductDetail({ product, related }: { product: Product; related:
               <p className="text-sm leading-relaxed text-muted">{details}</p>
             </div>
 
-            <div className="grid grid-cols-3 border border-border">
-              {[
-                { label: "NRC", val: "0.55–0.60" },
-                { label: "SCS", val: "V7-0" },
-                { label: "Fuego", val: "B-s1,d0" },
-              ].map((item) => (
-                <div key={item.label} className="border-r border-border px-4 py-4 text-center last:border-r-0">
-                  <p className="font-display text-xl font-bold">{item.val}</p>
-                  <p className="mt-1 text-[9px] tracking-widest text-muted uppercase">{item.label}</p>
-                </div>
-              ))}
-            </div>
+            {show.highlights && highlights.length > 0 && (
+              <div
+                className="grid border border-border"
+                style={{ gridTemplateColumns: `repeat(${Math.min(highlights.length, 3)}, minmax(0, 1fr))` }}
+              >
+                {highlights.map((item) => (
+                  <div key={item.label} className="border-r border-border px-4 py-4 text-center last:border-r-0">
+                    <p className="font-display text-xl font-bold">{item.value}</p>
+                    <p className="mt-1 text-[9px] tracking-widest text-muted uppercase">{item.label}</p>
+                  </div>
+                ))}
+              </div>
+            )}
 
+            {show.colors && (
             <div>
               <p className="mb-3 text-[9px] tracking-[0.25em] text-muted uppercase">
                 Color seleccionado — <span className="text-foreground">{color.label}</span>
@@ -124,6 +155,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
                 ))}
               </div>
             </div>
+            )}
 
             {product.id === "baffle-slim" && (
               <OptionGroup
@@ -205,7 +237,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
             <div className="relative aspect-square overflow-hidden bg-secondary">
               <img
                 src={image}
-                alt={`${displayName} — ${color.label}`}
+                alt={show.colors ? `${displayName} — ${color.label}` : displayName}
                 className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
               />
             </div>
@@ -213,18 +245,21 @@ export function ProductDetail({ product, related }: { product: Product; related:
         </div>
       </section>
 
+      {(showDescription || showBenefits) && (
       <section className="border-t border-border">
-        <div className="mx-auto grid max-w-[1800px] gap-16 px-10 py-20 lg:grid-cols-2 lg:px-20">
-          <div>
-            <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">Descripción</p>
-            <p className="text-sm leading-relaxed text-muted">{details}</p>
-            {densityNote && <p className="mt-3 text-sm leading-relaxed text-muted">{densityNote}</p>}
-          </div>
-          {product.benefits && (
+        <div className={`mx-auto grid max-w-[1800px] gap-16 px-10 py-20 lg:px-20 ${showDescription && showBenefits ? "lg:grid-cols-2" : ""}`}>
+          {showDescription && (
+            <div>
+              <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">Descripción</p>
+              <p className="text-sm leading-relaxed text-muted">{details}</p>
+              {densityNote && <p className="mt-3 text-sm leading-relaxed text-muted">{densityNote}</p>}
+            </div>
+          )}
+          {showBenefits && (
             <div>
               <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">Beneficios</p>
               <div className="space-y-4">
-                {product.benefits.map((benefit) => (
+                {product.benefits?.map((benefit) => (
                   <div key={benefit} className="flex items-center gap-3">
                     <div className="h-1.5 w-1.5 shrink-0 rounded-full bg-foreground" />
                     <p className="text-sm text-muted">{benefit}</p>
@@ -235,31 +270,37 @@ export function ProductDetail({ product, related }: { product: Product; related:
           )}
         </div>
       </section>
+      )}
 
+      {(showSpecs || showDesigns || showCertifications) && (
       <section className="border-t border-border bg-secondary/40">
         <div className="mx-auto max-w-[1800px] px-10 py-20 lg:px-20">
-          <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">
-            Especificaciones técnicas
-          </p>
-          <h2 className="font-display mb-10 text-3xl font-bold">Datos técnicos</h2>
-          <div className="grid border border-border lg:grid-cols-2">
-            {specs.map((spec) => (
-              <div
-                key={spec.label}
-                className="flex items-center justify-between border-r border-b border-border px-6 py-4"
-              >
-                <span className="text-xs text-muted">{spec.label}</span>
-                <span className="text-sm font-medium">{spec.value}</span>
+          {showSpecs && (
+            <>
+              <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">
+                Especificaciones técnicas
+              </p>
+              <h2 className="font-display mb-10 text-3xl font-bold">Datos técnicos</h2>
+              <div className="grid border border-border lg:grid-cols-2">
+                {specs.map((spec) => (
+                  <div
+                    key={spec.label}
+                    className="flex items-center justify-between border-r border-b border-border px-6 py-4"
+                  >
+                    <span className="text-xs text-muted">{spec.label}</span>
+                    <span className="text-sm font-medium">{spec.value}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          {product.designs && (
-            <div className="mt-12">
+            </>
+          )}
+          {showDesigns && (
+            <div className={showSpecs ? "mt-12" : ""}>
               <p className="mb-6 text-[9px] tracking-[0.3em] text-muted uppercase">
                 Diseños disponibles
               </p>
               <div className="flex flex-wrap gap-3">
-                {product.designs.map((design) => (
+                {product.designs?.map((design) => (
                   <span key={design} className="border border-border px-4 py-2 text-sm">
                     {design}
                   </span>
@@ -267,11 +308,11 @@ export function ProductDetail({ product, related }: { product: Product; related:
               </div>
             </div>
           )}
-          {product.certifications && (
-            <div className="mt-12">
+          {showCertifications && (
+            <div className={showSpecs || showDesigns ? "mt-12" : ""}>
               <p className="mb-6 text-[9px] tracking-[0.3em] text-muted uppercase">Certificaciones</p>
               <div className="flex flex-wrap gap-3">
-                {product.certifications.map((item) => (
+                {product.certifications?.map((item) => (
                   <span key={item} className="bg-black px-5 py-3 text-sm font-medium text-white">
                     {item}
                   </span>
@@ -281,26 +322,29 @@ export function ProductDetail({ product, related }: { product: Product; related:
           )}
         </div>
       </section>
+      )}
 
+      {show.downloads && downloads.length > 0 && (
       <section className="mx-auto max-w-[1800px] border-t border-border px-10 py-20 lg:px-20">
         <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">Recursos</p>
         <h2 className="font-display mb-10 text-3xl font-bold">Descargas</h2>
         <div className="grid grid-cols-1 gap-[15px] sm:grid-cols-2 lg:grid-cols-3">
           {downloads.map((item) => (
             <div
-              key={item.label}
+              key={item.id}
               className="flex items-center gap-4 border border-border bg-background p-5 text-left"
             >
-              <span className="shrink-0 text-2xl">{item.icon}</span>
               <div>
                 <p className="text-sm font-medium">{item.label}</p>
-                <p className="mt-0.5 text-xs text-muted">{item.sub}</p>
+                {item.sub ? <p className="mt-0.5 text-xs text-muted">{item.sub}</p> : null}
               </div>
             </div>
           ))}
         </div>
       </section>
+      )}
 
+      {show.related && related.length > 0 && (
       <section className="mx-auto max-w-[1800px] border-t border-border px-10 py-20 lg:px-20">
         <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">
           También te puede interesar
@@ -326,6 +370,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
           ))}
         </div>
       </section>
+      )}
     </main>
   );
 }

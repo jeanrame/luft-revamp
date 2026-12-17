@@ -19,6 +19,24 @@ export type Product = {
   certifications?: string[];
   specsTable?: Spec[];
   colorRenders?: Record<string, string>;
+  highlights?: Spec[];
+  downloads?: { id: "sheet" | "cad" | "guide"; label: string; sub: string }[];
+  show?: ProductSections;
+};
+
+export type ProductSections = {
+  highlights: boolean;
+  colors: boolean;
+  description: boolean;
+  benefits: boolean;
+  specs: boolean;
+  designs: boolean;
+  certifications: boolean;
+  downloads: boolean;
+  downloadSheet: boolean;
+  downloadCad: boolean;
+  downloadGuide: boolean;
+  related: boolean;
 };
 
 export type Family = {

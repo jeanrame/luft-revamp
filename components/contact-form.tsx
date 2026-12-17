@@ -1,19 +1,24 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { useActionState } from "react";
+import Link from "next/link";
+import { useActionState, useState } from "react";
 import { submitContact } from "@/app/contacto-action";
 
 const projectTypes = ["Residencial", "Contract", "Hospitality", "Otro"];
 
 export function ContactForm({
   initialInterest = "",
+  initialColor = "",
   productNames,
 }: {
   initialInterest?: string;
+  initialColor?: string;
   productNames: string[];
 }) {
   const [state, action, pending] = useActionState(submitContact, null);
+  const [interest, setInterest] = useState(initialInterest);
+  const color = interest === initialInterest ? initialColor : "";
 
   if (state?.ok) {
     return (
@@ -34,6 +39,10 @@ export function ContactForm({
         <Field label="Correo" name="email" type="email" placeholder="tu@empresa.com" required />
       </div>
       <Field label="Empresa" name="empresa" placeholder="Tu empresa" />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Ciudad" name="ciudad" placeholder="Ciudad de México" required />
+        <Field label="País" name="pais" placeholder="México" required />
+      </div>
       <label className="block">
         <span className="mb-2 block text-[9px] tracking-[0.2em] text-muted uppercase">
           Tipo de proyecto
@@ -58,7 +67,8 @@ export function ContactForm({
         </span>
         <select
           name="interes"
-          defaultValue={initialInterest}
+          value={interest}
+          onChange={(event) => setInterest(event.target.value)}
           className="w-full border border-border bg-transparent px-3 py-3 text-sm outline-none focus:border-foreground"
         >
           <option value="">Selecciona un producto (opcional)</option>
@@ -68,6 +78,28 @@ export function ContactForm({
             </option>
           ))}
         </select>
+      </label>
+      {color ? (
+        <p className="text-sm text-muted">
+          Color: <span className="text-foreground">{color}</span>
+        </p>
+      ) : null}
+      <input type="hidden" name="color" value={color} />
+      <label className="flex items-start gap-3 text-sm leading-relaxed text-muted">
+        <input
+          name="privacidad"
+          type="checkbox"
+          value="1"
+          required
+          className="mt-1 size-4 accent-foreground"
+        />
+        <span>
+          Acepto que Luft trate mis datos para responder a esta solicitud, según el{" "}
+          <Link href="/privacidad" className="text-foreground underline underline-offset-2">
+            aviso de privacidad
+          </Link>
+          .
+        </span>
       </label>
       {state && !state.ok ? <p className="text-sm text-red-700">{state.error}</p> : null}
       <button

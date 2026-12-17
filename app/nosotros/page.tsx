@@ -8,9 +8,9 @@ export const metadata: Metadata = { title: "Nosotros" };
 export default async function NosotrosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ interes?: string }>;
+  searchParams: Promise<{ interes?: string; color?: string }>;
 }) {
-  const [{ interes }, products] = await Promise.all([searchParams, loadProducts()]);
+  const [{ interes, color }, products] = await Promise.all([searchParams, loadProducts()]);
 
   return (
     <main className="min-h-screen pt-16">
@@ -65,7 +65,11 @@ export default async function NosotrosPage({
               contigo.
             </p>
           </div>
-          <ContactForm initialInterest={interes ?? ""} productNames={products.map((product) => product.name)} />
+          <ContactForm
+            initialInterest={interes ?? ""}
+            initialColor={color ?? ""}
+            productNames={products.map((product) => product.name)}
+          />
         </div>
       </section>
     </main>

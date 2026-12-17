@@ -71,10 +71,14 @@ export function EditorForm({
       );
     }
     if (field.type === "boolean") {
+      const checked = data[field.name] === true || (field.defaultOn === true && data[field.name] !== false);
       return (
-        <label key={field.name} className={`flex items-center gap-2 text-sm text-zinc-800 ${wide ?? ""}`}>
-          <input type="checkbox" name={field.name} value="1" defaultChecked={data[field.name] === true} disabled={!canEdit} className="size-4 accent-zinc-900" />
-          {field.label}
+        <label key={field.name} className={`flex items-start gap-2 text-sm text-zinc-800 ${wide ?? ""}`}>
+          <input type="checkbox" name={field.name} value="1" defaultChecked={checked} disabled={!canEdit} className="mt-0.5 size-4 accent-zinc-900" />
+          <span>
+            {field.label}
+            {field.help ? <span className="mt-0.5 block text-xs text-zinc-500">{field.help}</span> : null}
+          </span>
         </label>
       );
     }
