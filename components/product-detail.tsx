@@ -12,6 +12,11 @@ const BaffleSlimView = dynamic(
   { ssr: false },
 );
 
+const ModucloudSquareView = dynamic(
+  () => import("@/components/moducloud-square-view").then((mod) => mod.ModucloudSquareView),
+  { ssr: false },
+);
+
 const fallbackShow = {
   highlights: true,
   colors: true,
@@ -33,6 +38,8 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
   const [cut, setCut] = useState<"simple" | "wave" | "zigzag">("simple");
   const [suspension, setSuspension] = useState<"simple" | "rack">("simple");
   const [density, setDensity] = useState<"soft" | "medium" | "high" | null>(null);
+  const [squareSize, setSquareSize] = useState<"60" | "80" | "100" | "120">("120");
+  const [squareKind, setSquareKind] = useState<"SL" | "BO">("BO");
   const color = palette[colorIndex];
 
   const displayName = useMemo(() => {
@@ -64,6 +71,7 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
   const show = product.show ?? fallbackShow;
   const image = resolveImage(product, show.colors && color ? color.label : "", cut, suspension);
   const showBaffleModel = product.id === "baffle-slim" && suspension === "simple" && Boolean(color);
+  const showSquareModel = product.id === "moducloud-square" && Boolean(color);
   const specs = product.specsTable ?? [
     { label: "NRC", value: "0.55 – 0.60" },
     { label: "Material", value: "Fibra de poliéster" },
@@ -188,6 +196,30 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
                 onChange={(value) => setSuspension(value as typeof suspension)}
               />
             )}
+            {product.id === "moducloud-square" && (
+              <>
+                <OptionGroup
+                  label="Medida"
+                  options={[
+                    ["60", "60 × 60"],
+                    ["80", "80 × 80"],
+                    ["100", "100 × 100"],
+                    ["120", "120 × 120"],
+                  ]}
+                  value={squareSize}
+                  onChange={(value) => setSquareSize(value as typeof squareSize)}
+                />
+                <OptionGroup
+                  label="Modelo"
+                  options={[
+                    ["BO", "BO · 6 cm"],
+                    ["SL", "SL · 1.2 cm"],
+                  ]}
+                  value={squareKind}
+                  onChange={(value) => setSquareKind(value as typeof squareKind)}
+                />
+              </>
+            )}
             {product.id === "macrocell-grid" && (
               <div>
                 <p className="mb-3 text-[9px] tracking-[0.25em] text-muted uppercase">
@@ -245,6 +277,8 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
             <div className="relative aspect-square overflow-hidden bg-secondary">
               {showBaffleModel && color ? (
                 <BaffleSlimView swatch={color.swatch} label={color.label} cut={cut} />
+              ) : showSquareModel && color ? (
+                <ModucloudSquareView swatch={color.swatch} label={color.label} kind={squareKind} size={squareSize} />
               ) : (
                 <img
                   src={image}
