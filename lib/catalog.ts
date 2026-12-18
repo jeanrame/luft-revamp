@@ -1,6 +1,8 @@
 /* Generated from the Luft V3 prototype. */
 export type Spec = { label: string; value: string };
 
+export type Swatch = { label: string; swatch: string; custom?: boolean };
+
 export type Product = {
   id: string;
   name: string;
@@ -1385,10 +1387,10 @@ export const colors = [
   }
 ] as const;
 
-export function paletteFor(disabled: readonly string[] | undefined) {
-  if (!disabled?.length) return colors;
+export function paletteFor<T extends Swatch>(palette: readonly T[], disabled: readonly string[] | undefined) {
+  if (!disabled?.length) return palette;
   const blocked = new Set(disabled);
-  return colors.filter((color) => !blocked.has(color.label));
+  return palette.filter((color) => !blocked.has(color.label));
 }
 export const assets = {
   "logo": "/media/Disen_o_sin_ti_tulo__11_.45820d79.png",

@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { seedContent } from "@/cms/seed";
 import type { AuditInput, Entry, EntryInput, Lead, MediaAsset, PageDoc } from "@/cms/types";
-import type { LeadStatus } from "@/cms/text";
+import type { LeadStatus, Status } from "@/cms/text";
 
 type FileShape = {
   entries: Entry[];
@@ -94,6 +94,16 @@ export const localStore = {
     const data = await read();
     data.entries = data.entries.filter((entry) => entry.id !== id);
     await write(data);
+  },
+
+  async setEntryStatus(id: string, status: Status) {
+    const data = await read();
+    const entry = data.entries.find((item) => item.id === id);
+    if (!entry) return { ok: false as const, error: "Ese registro ya no existe." };
+    entry.status = status;
+    entry.updatedAt = now();
+    await write(data);
+    return { ok: true as const, entry };
   },
 
   async saveOrder(type: string, ids: string[]) {

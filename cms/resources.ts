@@ -264,6 +264,13 @@ function builtInResources(): Resource[] {
               help: "Si la dejas vacía, el sitio usa la portada.",
             },
             {
+              name: "show_highlights",
+              label: "Mostrar indicadores",
+              type: "boolean",
+              defaultOn: true,
+              wide: true,
+            },
+            {
               name: "highlights",
               label: "Indicadores",
               type: "textarea",
@@ -272,36 +279,25 @@ function builtInResources(): Resource[] {
               help: "Los tres datos junto al título. Una línea por dato: Etiqueta: valor.",
             },
             {
-              name: "show_highlights",
-              label: "Mostrar indicadores",
-              type: "boolean",
-              defaultOn: true,
-            },
-            {
               name: "show_colors",
               label: "Mostrar colores",
               type: "boolean",
               defaultOn: true,
+              wide: true,
             },
             {
               name: "disabled_colors",
               label: "Colores disponibles",
               type: "colors",
               wide: true,
-              help: "Desmarca los que este producto no ofrece. Un color nuevo del catálogo queda disponible hasta que lo desmarques.",
+              help: "Desmarca los que este producto no ofrece. Un color nuevo se agrega aquí con su nombre y una foto del fieltro.",
             },
-            {
-              name: "show_description",
-              label: "Mostrar descripción",
-              type: "boolean",
-              defaultOn: true,
-              help: "El texto sale del campo Texto, arriba.",
-            },
+            { name: "show_benefits", label: "Mostrar beneficios", type: "boolean", defaultOn: true, wide: true },
             { name: "benefits", label: "Beneficios", type: "textarea", rows: 5, wide: true, help: "Uno por línea." },
-            { name: "show_benefits", label: "Mostrar beneficios", type: "boolean", defaultOn: true },
             { name: "install", label: "Sistema de instalación", type: "textarea", rows: 5, wide: true, help: "Uno por línea." },
             { name: "dimensions", label: "Dimensiones", type: "textarea", rows: 4, wide: true, help: "Una por línea." },
             { name: "peralte", label: "Espesor", type: "text", max: 120 },
+            { name: "show_specs", label: "Mostrar datos técnicos", type: "boolean", defaultOn: true, wide: true },
             {
               name: "specs",
               label: "Ficha técnica",
@@ -310,11 +306,14 @@ function builtInResources(): Resource[] {
               wide: true,
               help: "Una línea por dato, con el formato Etiqueta: valor.",
             },
-            { name: "show_specs", label: "Mostrar datos técnicos", type: "boolean", defaultOn: true },
+            { name: "show_designs", label: "Mostrar diseños", type: "boolean", defaultOn: true, wide: true },
             { name: "designs", label: "Diseños", type: "textarea", rows: 4, wide: true, help: "Uno por línea." },
-            { name: "show_designs", label: "Mostrar diseños", type: "boolean", defaultOn: true },
+            { name: "show_certifications", label: "Mostrar certificaciones", type: "boolean", defaultOn: true, wide: true },
             { name: "certifications", label: "Certificaciones", type: "textarea", rows: 5, wide: true, help: "Una por línea." },
-            { name: "show_certifications", label: "Mostrar certificaciones", type: "boolean", defaultOn: true },
+            { name: "show_downloads", label: "Mostrar descargas", type: "boolean", defaultOn: true, wide: true },
+            { name: "show_download_sheet", label: "Mostrar ficha técnica", type: "boolean", defaultOn: true, wide: true },
+            { name: "show_download_cad", label: "Mostrar plano CAD", type: "boolean", defaultOn: true, wide: true },
+            { name: "show_download_guide", label: "Mostrar guía de instalación", type: "boolean", defaultOn: true, wide: true },
             {
               name: "downloads",
               label: "Descargas",
@@ -323,15 +322,26 @@ function builtInResources(): Resource[] {
               wide: true,
               help: "Tres líneas, en este orden: ficha, CAD y guía. Formato Nombre: detalle.",
             },
-            { name: "show_downloads", label: "Mostrar descargas", type: "boolean", defaultOn: true },
-            { name: "show_download_sheet", label: "Mostrar ficha técnica", type: "boolean", defaultOn: true },
-            { name: "show_download_cad", label: "Mostrar plano CAD", type: "boolean", defaultOn: true },
-            { name: "show_download_guide", label: "Mostrar guía de instalación", type: "boolean", defaultOn: true },
-            { name: "show_related", label: "Mostrar productos relacionados", type: "boolean", defaultOn: true },
+            { name: "show_related", label: "Mostrar productos relacionados", type: "boolean", defaultOn: true, wide: true },
+            {
+              name: "show_description",
+              label: "Mostrar descripción",
+              type: "boolean",
+              defaultOn: true,
+              wide: true,
+              help: "Controla el campo Texto.",
+            },
           ],
           [{ key: "category", label: "Categoría" }],
         ),
       );
+      const product = resources[resources.length - 1];
+      const descriptionToggle = product.fields.find((field) => field.name === "show_description");
+      if (descriptionToggle) {
+        product.fields = product.fields.filter((field) => field.name !== "show_description");
+        const bodyIndex = product.fields.findIndex((field) => field.name === "body");
+        product.fields.splice(bodyIndex < 0 ? product.fields.length : bodyIndex, 0, descriptionToggle);
+      }
     } else if (module.entryType === "family") {
       resources.push(
         collectionResource(

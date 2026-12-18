@@ -63,6 +63,7 @@ export default async function ResourcePage({ params }: { params: Promise<Params>
                 resourceKey={module.key}
                 rows={entries.map((entry) => orderRow(entry, module.key, module.path))}
                 canEdit={canEdit}
+                visibilityToggle={module.key === "products"}
                 emptyLabel={`Todavía no hay ${module.label.toLowerCase()}.`}
               />
             </section>
@@ -93,6 +94,7 @@ export default async function ResourcePage({ params }: { params: Promise<Params>
         resourceKey={resource.key}
         rows={entries.map((entry) => orderRow(entry, resource.key, resource.publicBase))}
         canEdit={canEdit}
+        visibilityToggle={resource.key === "products"}
         emptyLabel={`Todavía no hay ${resource.title.toLowerCase()}.`}
       />
     </>

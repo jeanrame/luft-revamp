@@ -16,5 +16,6 @@ export function orderRow(entry: Entry, resourceKey: string, publicBase?: string)
     meta: [when, ...extras].filter(Boolean).join(" · ") || undefined,
     stamp: typeof stamp === "string" || typeof stamp === "number" ? String(stamp) : undefined,
     publicHref: entry.status === "published" && publicBase ? `${publicBase}/${entry.slug}` : undefined,
+    siteHref: publicBase ? `${publicBase}/${entry.slug}` : undefined,
   };
 }

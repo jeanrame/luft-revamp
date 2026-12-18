@@ -1,8 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
-import { colors } from "@/lib/catalog";
+import { useRef, useState, useTransition } from "react";
+import { addPaletteColor, removePaletteColor } from "@/app/admin/content-actions";
+import { Button, Input, Notice } from "@/components/admin/ui";
+import type { Swatch } from "@/lib/catalog";
 
 const BaffleSlimView = dynamic(
   () => import("@/components/baffle-slim-view").then((mod) => mod.BaffleSlimView),
@@ -11,11 +13,11 @@ const BaffleSlimView = dynamic(
 
 const MODELS = new Set(["baffle-slim"]);
 
-function initialSelection(disabled: unknown) {
+function initialSelection(palette: Swatch[], disabled: unknown) {
   const blocked = new Set(
     Array.isArray(disabled) ? disabled.filter((item): item is string => typeof item === "string") : [],
   );
-  return new Set<string>(colors.map((color) => color.label).filter((label) => !blocked.has(label)));
+  return new Set(palette.map((color) => color.label).filter((label) => !blocked.has(label)));
 }
 
 export function ColorAvailability({
@@ -25,6 +27,7 @@ export function ColorAvailability({
   stored,
   slug,
   canEdit,
+  palette: initialPalette,
 }: {
   name: string;
   label: string;
@@ -32,25 +35,84 @@ export function ColorAvailability({
   stored: unknown;
   slug: string;
   canEdit: boolean;
+  palette: Swatch[];
 }) {
-  const [enabled, setEnabled] = useState(() => initialSelection(stored));
-  const [preview, setPreview] = useState(() => colors.find((color) => initialSelection(stored).has(color.label))?.label ?? "");
+  const [palette, setPalette] = useState(initialPalette);
+  const [enabled, setEnabled] = useState(() => initialSelection(initialPalette, stored));
+  const [preview, setPreview] = useState(
+    () => initialPalette.find((color) => initialSelection(initialPalette, stored).has(color.label))?.label ?? "",
+  );
+  const [colorName, setColorName] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const fileRef = useRef<HTMLInputElement>(null);
   const hasModel = MODELS.has(slug);
-  const previewColor = colors.find((color) => color.label === preview && enabled.has(color.label));
+  const previewColor = palette.find((color) => color.label === preview && enabled.has(color.label));
 
-  function toggle(label: string) {
-    const turningOff = enabled.has(label);
+  function toggle(nextLabel: string) {
+    const turningOff = enabled.has(nextLabel);
     const next = new Set(enabled);
-    if (turningOff) next.delete(label);
-    else next.add(label);
+    if (turningOff) next.delete(nextLabel);
+    else next.add(nextLabel);
     setEnabled(next);
     if (!turningOff) {
-      setPreview(label);
+      setPreview(nextLabel);
       return;
     }
-    if (preview === label) {
-      setPreview(colors.find((color) => next.has(color.label))?.label ?? "");
+    if (preview === nextLabel) {
+      setPreview(palette.find((color) => next.has(color.label))?.label ?? "");
     }
+  }
+
+  function addColor() {
+    const file = fileRef.current?.files?.[0];
+    if (!colorName.trim()) {
+      setError("Escribe el nombre del color.");
+      return;
+    }
+    if (!file) {
+      setError("Elige la foto del fieltro.");
+      return;
+    }
+    const body = new FormData();
+    body.set("label", colorName);
+    body.set("file", file);
+    body.set("alt", colorName.trim());
+    startTransition(async () => {
+      setError(null);
+      const result = await addPaletteColor(body);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setPalette((current) => [...current, result.color]);
+      setEnabled((current) => new Set(current).add(result.color.label));
+      setPreview(result.color.label);
+      setColorName("");
+      setFileName("");
+      if (fileRef.current) fileRef.current.value = "";
+    });
+  }
+
+  function removeColor(swatch: Swatch) {
+    startTransition(async () => {
+      setError(null);
+      const result = await removePaletteColor(swatch.label);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setPalette((current) => current.filter((color) => color.label !== swatch.label));
+      setEnabled((current) => {
+        const next = new Set(current);
+        next.delete(swatch.label);
+        return next;
+      });
+      if (preview === swatch.label) {
+        setPreview(palette.find((color) => color.label !== swatch.label && enabled.has(color.label))?.label ?? "");
+      }
+    });
   }
 
   return (
@@ -58,47 +120,102 @@ export function ColorAvailability({
       <legend className="text-sm font-medium text-zinc-800">{label}</legend>
       {help ? <p className="mt-1 text-xs text-zinc-500">{help}</p> : null}
       <div className={`mt-3 grid gap-4 ${hasModel ? "md:grid-cols-[1fr_280px]" : ""}`}>
-        <div className="flex flex-wrap gap-2">
-          {colors.map((color) => {
-            const active = enabled.has(color.label);
-            const selected = previewColor?.label === color.label;
-            return (
-              <div
-                key={color.label}
-                className={`flex items-center gap-2 border px-2 py-1.5 text-xs ${
-                  selected ? "border-zinc-900" : "border-zinc-200"
-                }`}
-              >
-                <input
-                  id={`${name}-${color.label}`}
-                  type="checkbox"
-                  name={name}
-                  value={color.label}
-                  checked={active}
-                  disabled={!canEdit}
-                  onChange={() => toggle(color.label)}
-                  className="size-4 accent-zinc-900"
-                />
-                <button
-                  type="button"
-                  title={color.label}
-                  onClick={() => {
-                    if (!active) {
-                      if (canEdit) toggle(color.label);
-                      return;
-                    }
-                    setPreview(color.label);
-                  }}
-                  className="relative h-7 w-7 shrink-0 overflow-hidden border border-zinc-200"
+        <div>
+          <div className="flex flex-wrap gap-2">
+            {palette.map((color) => {
+              const active = enabled.has(color.label);
+              const selected = previewColor?.label === color.label;
+              return (
+                <div
+                  key={color.label}
+                  className={`flex items-center gap-2 border px-2 py-1.5 text-xs ${
+                    selected ? "border-zinc-900" : "border-zinc-200"
+                  }`}
                 >
-                  <img src={color.swatch} alt="" className="absolute inset-0 h-full w-full object-cover" />
-                </button>
-                <label htmlFor={`${name}-${color.label}`} className="text-zinc-700">
-                  {color.label}
+                  <input
+                    id={`${name}-${color.label}`}
+                    type="checkbox"
+                    name={name}
+                    value={color.label}
+                    checked={active}
+                    disabled={!canEdit}
+                    onChange={() => toggle(color.label)}
+                    className="size-4 accent-zinc-900"
+                  />
+                  <button
+                    type="button"
+                    title={color.label}
+                    onClick={() => {
+                      if (!active) {
+                        if (canEdit) toggle(color.label);
+                        return;
+                      }
+                      setPreview(color.label);
+                    }}
+                    className="relative h-7 w-7 shrink-0 overflow-hidden border border-zinc-200"
+                  >
+                    <img src={color.swatch} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  </button>
+                  <label htmlFor={`${name}-${color.label}`} className="text-zinc-700">
+                    {color.label}
+                  </label>
+                  {color.custom && canEdit ? (
+                    <button
+                      type="button"
+                      className="text-zinc-400 hover:text-zinc-900"
+                      disabled={pending}
+                      onClick={() => removeColor(color)}
+                    >
+                      Quitar
+                    </button>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+          {canEdit ? (
+            <div className="mt-4 border-t border-zinc-200 pt-4">
+              <p className="text-sm font-medium text-zinc-800">Agregar color</p>
+              <div className="mt-2 flex flex-wrap items-end gap-2">
+                <label className="flex min-w-40 flex-1 flex-col gap-1.5 text-xs text-zinc-500">
+                  Nombre
+                  <Input
+                    value={colorName}
+                    maxLength={40}
+                    disabled={pending}
+                    placeholder="Verde olivo"
+                    onChange={(event) => setColorName(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") event.preventDefault();
+                    }}
+                  />
                 </label>
+                <label className="flex min-w-48 flex-col gap-1.5 text-xs text-zinc-500">
+                  Foto del fieltro
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    disabled={pending}
+                    className="block h-9 w-full text-sm text-zinc-600 file:mr-3 file:h-9 file:rounded-md file:border-0 file:bg-zinc-100 file:px-3 file:text-sm file:text-zinc-900"
+                    onChange={(event) => setFileName(event.target.files?.[0]?.name ?? "")}
+                  />
+                </label>
+                <Button type="button" onClick={addColor} disabled={pending}>
+                  {pending ? "Subiendo…" : "Agregar"}
+                </Button>
               </div>
-            );
-          })}
+              {fileName ? <p className="mt-1 text-xs text-zinc-500">{fileName}</p> : null}
+              <p className="mt-2 text-xs text-zinc-500">
+                Un recorte del material, sin el producto ni el fondo. Esa foto se usa en el recuadro y en el modelo.
+              </p>
+              {error ? (
+                <div className="mt-2">
+                  <Notice tone="red">{error}</Notice>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
         {hasModel ? (
           <div>

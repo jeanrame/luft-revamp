@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EditorForm } from "@/components/admin/editor-form";
 import { PageHeader } from "@/components/admin/ui";
+import { loadPalette } from "@/cms/palette";
 import { getResource } from "@/cms/resources";
 import { requireSession } from "@/cms/session";
 import { ROLE_RANK } from "@/cms/text";
@@ -20,10 +22,14 @@ export default async function NewResourcePage({ params }: { params: Promise<Para
   if (!resource || resource.singleton) notFound();
   const session = await requireSession();
   const canEdit = ROLE_RANK[session.role] >= ROLE_RANK[resource.writeRole];
+  const palette = resource.fields.some((field) => field.type === "colors") ? await loadPalette() : [];
   return (
     <>
+      <Link href={`/admin/${resource.key}`} className="mb-4 inline-flex text-sm font-medium text-zinc-600 underline-offset-2 hover:text-zinc-900 hover:underline">
+        ← {resource.title}
+      </Link>
       <PageHeader title={`Nuevo ${resource.singular}`} description={resource.description} />
-      <EditorForm resource={resource} canEdit={canEdit} />
+      <EditorForm resource={resource} canEdit={canEdit} palette={palette} />
     </>
   );
 }

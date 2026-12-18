@@ -120,6 +120,18 @@ export const remoteStore = {
     return { ok: true as const };
   },
 
+  async setEntryStatus(id: string, status: Status) {
+    const supabase = await client();
+    const { data, error } = await supabase
+      .from("cms_entries")
+      .update({ status, updated_at: new Date().toISOString() })
+      .eq("id", id)
+      .select("*")
+      .maybeSingle();
+    if (error || !data) return { ok: false as const, error: message(error, "No se pudo actualizar.") };
+    return { ok: true as const, entry: asEntry(data as Row) };
+  },
+
   async saveOrder(type: string, ids: string[]) {
     const supabase = await client();
     for (let index = 0; index < ids.length; index += 1) {

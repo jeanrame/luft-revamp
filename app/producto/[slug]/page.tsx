@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/product-detail";
 import { products } from "@/lib/catalog";
-import { loadProduct, loadProducts } from "@/lib/public-content";
+import { loadColors, loadProduct, loadProducts } from "@/lib/public-content";
 
 type Params = { slug: string };
 
@@ -25,8 +25,8 @@ export async function generateMetadata({
 
 export default async function ProductPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
-  const [product, all] = await Promise.all([loadProduct(slug), loadProducts()]);
+  const [product, all, colors] = await Promise.all([loadProduct(slug), loadProducts(), loadColors()]);
   if (!product) notFound();
   const related = all.filter((item) => item.id !== product.id).slice(0, 3);
-  return <ProductDetail product={product} related={related} />;
+  return <ProductDetail product={product} related={related} colors={colors} />;
 }

@@ -42,7 +42,11 @@ function checkText(field: Field, value: string) {
   return null;
 }
 
-export function parseResource(resource: Resource, formData: FormData): ActionResult<{ entry: EntryInput } | { data: Record<string, unknown> }> {
+export function parseResource(
+  resource: Resource,
+  formData: FormData,
+  colorLabels?: readonly string[],
+): ActionResult<{ entry: EntryInput } | { data: Record<string, unknown> }> {
   const data: Record<string, unknown> = {};
   let slug = "";
   let status: Status = "draft";
@@ -63,11 +67,12 @@ export function parseResource(resource: Resource, formData: FormData): ActionRes
     }
 
     if (field.type === "colors") {
-      const known = new Set<string>(colors.map((color) => color.label));
+      const labels = colorLabels?.length ? [...colorLabels] : colors.map((color) => color.label);
+      const known = new Set(labels);
       const enabled = new Set(
         formData.getAll(field.name).filter((value): value is string => typeof value === "string" && known.has(value)),
       );
-      data[field.name] = colors.map((color) => color.label).filter((label) => !enabled.has(label));
+      data[field.name] = labels.filter((label) => !enabled.has(label));
       continue;
     }
 

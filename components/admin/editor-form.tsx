@@ -8,6 +8,7 @@ import { datetimeLocal } from "@/cms/validate";
 import { mediaValue, STATUS_LABELS, text, type Status } from "@/cms/text";
 import type { Entry } from "@/cms/types";
 import { ColorAvailability } from "@/components/admin/color-availability";
+import type { Swatch } from "@/lib/catalog";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { MediaField } from "@/components/admin/media-field";
 import { Button, ButtonLink, FieldShell, Input, Notice, Select, Textarea } from "@/components/admin/ui";
@@ -21,11 +22,13 @@ export function EditorForm({
   canEdit,
   entry,
   pageData,
+  palette = [],
 }: {
   resource: Resource;
   canEdit: boolean;
   entry?: Entry | null;
   pageData?: Record<string, unknown>;
+  palette?: Swatch[];
 }) {
   const [state, action, pending] = useActionState(saveDocument, null);
   const data = entry?.data ?? pageData ?? {};
@@ -37,6 +40,56 @@ export function EditorForm({
         : null;
   const mainFields = resource.fields.filter((field) => field.section !== "seo");
   const seoFields = resource.fields.filter((field) => field.section === "seo");
+
+  const fieldForToggle: Record<string, string> = {
+    show_description: "body",
+    show_highlights: "highlights",
+    show_colors: "disabled_colors",
+    show_benefits: "benefits",
+    show_specs: "specs",
+    show_designs: "designs",
+    show_certifications: "certifications",
+  };
+
+  function renderFieldList(fields: Field[]) {
+    const nodes: ReactNode[] = [];
+    for (let index = 0; index < fields.length; index += 1) {
+      const field = fields[index];
+      if (field.name === "show_downloads") {
+        const group = [field];
+        let cursor = index + 1;
+        while (cursor < fields.length && fields[cursor].name.startsWith("show_download_")) {
+          group.push(fields[cursor]);
+          cursor += 1;
+        }
+        if (fields[cursor]?.name === "downloads") {
+          group.push(fields[cursor]);
+          cursor += 1;
+        }
+        nodes.push(
+          <div key={field.name} className="flex flex-col gap-3 md:col-span-2">
+            {group.map(renderField)}
+          </div>,
+        );
+        index = cursor - 1;
+        continue;
+      }
+      const controlled = fieldForToggle[field.name];
+      const next = fields[index + 1];
+      if (controlled && next?.name === controlled) {
+        nodes.push(
+          <div key={field.name} className="flex flex-col gap-3 md:col-span-2">
+            {renderField(field)}
+            {renderField(next)}
+          </div>,
+        );
+        index += 1;
+        continue;
+      }
+      nodes.push(renderField(field));
+    }
+    return nodes;
+  }
 
   function renderField(field: Field): ReactNode {
     const wide = field.wide ? "md:col-span-2" : undefined;
@@ -50,6 +103,7 @@ export function EditorForm({
           stored={data[field.name]}
           slug={entry?.slug ?? ""}
           canEdit={canEdit}
+          palette={palette}
         />
       );
     }
@@ -139,15 +193,15 @@ export function EditorForm({
   }
 
   return (
-    <form action={action} className="grid gap-4 rounded-lg border border-zinc-200 bg-white p-5 md:grid-cols-2">
+    <form action={action} className="grid gap-7 rounded-lg border border-zinc-200 bg-white p-5 md:grid-cols-2">
       <input type="hidden" name="resource" value={resource.key} />
       {entry ? <input type="hidden" name="id" value={entry.id} /> : null}
-      {mainFields.map(renderField)}
+      {renderFieldList(mainFields)}
       {seoFields.length ? (
         <section aria-labelledby={`${resource.key}-seo`} className="rounded-md border border-zinc-200 bg-zinc-50 p-4 md:col-span-2">
           <h2 id={`${resource.key}-seo`} className="text-sm font-semibold text-zinc-900">SEO</h2>
           <p className="mt-1 mb-4 text-sm text-zinc-500">Estos textos los ven los buscadores. Si los dejas vacíos, el sitio usa el título y el resumen.</p>
-          <div className="grid gap-4 md:grid-cols-2">{seoFields.map(renderField)}</div>
+          <div className="grid gap-6 md:grid-cols-2">{seoFields.map(renderField)}</div>
         </section>
       ) : null}
       <div className="flex flex-wrap items-center gap-2 md:col-span-2">

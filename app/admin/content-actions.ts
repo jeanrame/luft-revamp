@@ -5,10 +5,11 @@ import path from "node:path";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { site } from "@/cms/config";
+import { isColorLabel, loadPalette, normalizeColorLabel, savePalette } from "@/cms/palette";
 import { getResource } from "@/cms/resources";
 import { requireSession } from "@/cms/session";
 import { store } from "@/cms/store";
-import { ROLE_RANK, type LeadStatus } from "@/cms/text";
+import { ROLE_RANK, type LeadStatus, type Status } from "@/cms/text";
 import { parseResource, type ActionResult } from "@/cms/validate";
 import { SUPABASE_URL, isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -39,6 +40,7 @@ function contentPaths(base?: string, slug?: string) {
   const paths = ["/", "/admin"];
   if (base) {
     paths.push(base);
+    if (base === "/producto") paths.push("/productos");
     if (slug) paths.push(`${base}/${slug}`);
   }
   return paths;
@@ -58,7 +60,12 @@ export async function saveDocument(_prev: ActionResult | null, formData: FormDat
   const resourceKey = String(formData.get("resource") ?? "");
   const gate = await editorSession(resourceKey);
   if (gate.error || !gate.resource || !gate.session) return gate.error ?? { ok: false, error: "No se pudo guardar." };
-  const parsed = parseResource(gate.resource, formData);
+  const palette = gate.resource.fields.some((field) => field.type === "colors") ? await loadPalette() : [];
+  const parsed = parseResource(
+    gate.resource,
+    formData,
+    palette.map((color) => color.label),
+  );
   if (!parsed.ok) return parsed;
 
   if ("data" in parsed && gate.resource.singleton && gate.resource.pageKey) {
@@ -104,6 +111,27 @@ async function rememberAlt(data: Record<string, unknown>) {
   if (typeof record.id !== "string" || !record.id) return;
   const alt = typeof record.alt === "string" ? record.alt.slice(0, 180) : "";
   await store().updateMediaAlt(record.id, alt);
+}
+
+export async function setEntryVisibility(resourceKey: string, id: string, visible: boolean): Promise<ActionResult> {
+  const gate = await editorSession(resourceKey);
+  if (gate.error || !gate.resource?.entryType || !gate.session) {
+    return gate.error ?? { ok: false, error: "No se puede cambiar este producto." };
+  }
+  const current = await store().getEntry(id);
+  if (!current || current.type !== gate.resource.entryType) return { ok: false, error: "Ese producto ya no existe." };
+  const status: Status = visible ? "published" : "draft";
+  const saved = await store().setEntryStatus(id, status);
+  const error = asError(saved);
+  if (error) return error;
+  await store().audit({
+    actorId: gate.session.mode === "remote" ? gate.session.userId : null,
+    action: "entry-visibility",
+    resource: gate.resource.key,
+    recordId: id,
+  });
+  refresh(contentPaths(gate.resource.publicBase, current.slug));
+  return { ok: true };
 }
 
 export async function saveOrder(resourceKey: string, ids: string[]): Promise<ActionResult> {
@@ -207,6 +235,53 @@ export async function uploadMedia(formData: FormData): Promise<
   const failure = asError(saved);
   if (failure) return failure;
   return { ok: true, id, url, alt };
+}
+
+export async function addPaletteColor(formData: FormData): Promise<
+  { ok: true; color: { label: string; swatch: string; custom: true } } | { ok: false; error: string }
+> {
+  const session = await requireSession();
+  if (ROLE_RANK[session.role] < ROLE_RANK.editor) return { ok: false, error: "No tienes permiso para agregar colores." };
+  const label = normalizeColorLabel(String(formData.get("label") ?? ""));
+  if (!isColorLabel(label)) return { ok: false, error: "Escribe el nombre del color, hasta 40 caracteres." };
+  const palette = await loadPalette();
+  if (palette.some((color) => color.label.toLowerCase() === label.toLowerCase())) {
+    return { ok: false, error: "Ya hay un color con ese nombre." };
+  }
+  const uploaded = await uploadMedia(formData);
+  if (!uploaded.ok) return uploaded;
+  const extra = palette.filter((color) => color.custom).map((color) => ({ label: color.label, swatch: color.swatch }));
+  const saved = await savePalette([...extra, { label, swatch: uploaded.url }]);
+  const error = asError(saved);
+  if (error) return error;
+  await store().audit({
+    actorId: session.mode === "remote" ? session.userId : null,
+    action: "add-color",
+    resource: "palette",
+  });
+  refresh(["/productos"]);
+  return { ok: true, color: { label, swatch: uploaded.url, custom: true } };
+}
+
+export async function removePaletteColor(label: string): Promise<ActionResult> {
+  const session = await requireSession();
+  if (ROLE_RANK[session.role] < ROLE_RANK.editor) return { ok: false, error: "No tienes permiso para quitar colores." };
+  const name = normalizeColorLabel(label);
+  const palette = await loadPalette();
+  const extra = palette.filter((color) => color.custom).map((color) => ({ label: color.label, swatch: color.swatch }));
+  if (!extra.some((color) => color.label.toLowerCase() === name.toLowerCase())) {
+    return { ok: false, error: "Ese color forma parte del catálogo. Desmárcalo en el producto si no se ofrece." };
+  }
+  const saved = await savePalette(extra.filter((color) => color.label.toLowerCase() !== name.toLowerCase()));
+  const error = asError(saved);
+  if (error) return error;
+  await store().audit({
+    actorId: session.mode === "remote" ? session.userId : null,
+    action: "remove-color",
+    resource: "palette",
+  });
+  refresh(["/productos"]);
+  return { ok: true };
 }
 
 export async function setLeadStatus(formData: FormData) {

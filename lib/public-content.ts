@@ -3,6 +3,8 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
 import { listPublished, readPage, readSettings } from "@/cms/content";
+import { loadPalette } from "@/cms/palette";
+import { store, storeMode } from "@/cms/store";
 import { text, mediaValue } from "@/cms/text";
 import type { Entry } from "@/cms/types";
 import {
@@ -182,11 +184,25 @@ function projectFrom(entry: Entry): Project {
   };
 }
 
+async function cmsHasEntries(type: string) {
+  // En remoto el público solo ve publicados. Si Supabase ya está conectado, el CMS es el catálogo
+  // aunque todos los productos estén apagados.
+  if (storeMode() === "remote") return true;
+  return (await store().listEntries(type)).length > 0;
+}
+
 async function publishedOr<T>(type: string, map: (entry: Entry) => T, fallback: T[]) {
   const entries = await listPublished(type);
-  if (entries.length === 0) return fallback;
+  if (entries.length === 0 && !(await cmsHasEntries(type))) return fallback;
   return entries.map(map);
 }
+
+export const loadColors = cache(async () => {
+  "use cache";
+  cacheTag("cms");
+  cacheLife("minutes");
+  return loadPalette();
+});
 
 export const loadProducts = cache(async () => {
   "use cache";

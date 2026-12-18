@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SplitName } from "@/components/split-name";
-import { baffleSlimVariants, paletteFor, type Product } from "@/lib/catalog";
+import { baffleSlimVariants, paletteFor, type Product, type Swatch } from "@/lib/catalog";
 
 const BaffleSlimView = dynamic(
   () => import("@/components/baffle-slim-view").then((mod) => mod.BaffleSlimView),
@@ -27,8 +27,8 @@ const fallbackShow = {
   related: true,
 };
 
-export function ProductDetail({ product, related }: { product: Product; related: Product[] }) {
-  const palette = useMemo(() => paletteFor(product.disabledColors), [product]);
+export function ProductDetail({ product, related, colors }: { product: Product; related: Product[]; colors: Swatch[] }) {
+  const palette = useMemo(() => paletteFor(colors, product.disabledColors), [colors, product]);
   const [colorIndex, setColorIndex] = useState(0);
   const [cut, setCut] = useState<"simple" | "wave" | "zigzag">("simple");
   const [suspension, setSuspension] = useState<"simple" | "rack">("simple");

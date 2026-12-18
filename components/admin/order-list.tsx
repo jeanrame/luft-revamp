@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { saveOrder } from "@/app/admin/content-actions";
+import { saveOrder, setEntryVisibility } from "@/app/admin/content-actions";
 import { STATUS_LABELS, type Status } from "@/cms/text";
 import { Badge, Button, ButtonLink, EmptyState, Input, Notice } from "@/components/admin/ui";
 
@@ -14,6 +14,7 @@ export type OrderRow = {
   meta?: string;
   stamp?: string;
   publicHref?: string;
+  siteHref?: string;
 };
 
 const TONE: Record<Status, "green" | "amber" | "neutral"> = {
@@ -26,11 +27,13 @@ export function OrderList({
   resourceKey,
   rows: initialRows,
   canEdit,
+  visibilityToggle = false,
   emptyLabel,
 }: {
   resourceKey: string;
   rows: OrderRow[];
   canEdit: boolean;
+  visibilityToggle?: boolean;
   emptyLabel: string;
 }) {
   const [rows, setRows] = useState(initialRows);
@@ -40,6 +43,8 @@ export function OrderList({
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [, startVisibility] = useTransition();
+  const [busyId, setBusyId] = useState<string | null>(null);
   const filtering = query.trim().length > 0;
   const visible = filtering ? rows.filter((row) => row.title.toLowerCase().includes(query.trim().toLowerCase())) : rows;
   const hasDates = rows.some((row) => row.stamp);
@@ -84,6 +89,32 @@ export function OrderList({
         return b.stamp.localeCompare(a.stamp);
       }),
     );
+  }
+
+  function toggleVisible(row: OrderRow) {
+    const show = row.status !== "published";
+    const previousStatus = row.status;
+    const previousHref = row.publicHref;
+    setBusyId(row.id);
+    setError(null);
+    setRows((current) =>
+      current.map((item) =>
+        item.id === row.id
+          ? { ...item, status: show ? "published" : "draft", publicHref: show ? item.siteHref : undefined }
+          : item,
+      ),
+    );
+    startVisibility(async () => {
+      const result = await setEntryVisibility(resourceKey, row.id, show);
+      setBusyId(null);
+      if (result.ok) return;
+      setRows((current) =>
+        current.map((item) =>
+          item.id === row.id ? { ...item, status: previousStatus, publicHref: previousHref } : item,
+        ),
+      );
+      setError(result.error);
+    });
   }
 
   function persist() {
@@ -132,7 +163,9 @@ export function OrderList({
         <p className="mb-3 text-sm text-zinc-500">
           {filtering
             ? "Borra la búsqueda para mover filas."
-            : "Arrastra una fila, o usa Subir y Bajar. Lo de arriba se ve primero en el sitio."}
+            : visibilityToggle
+              ? "El interruptor muestra el producto en el sitio. Apágalo si todavía no tiene modelo. Arrastra una fila para cambiar el orden."
+              : "Arrastra una fila, o usa Subir y Bajar. Lo de arriba se ve primero en el sitio."}
         </p>
       ) : null}
       {saved ? (
@@ -180,6 +213,28 @@ export function OrderList({
                   </Link>
                   {row.meta ? <p className="truncate text-xs text-zinc-500">{row.meta}</p> : null}
                 </div>
+                {visibilityToggle && canEdit ? (
+                  <span className="flex shrink-0 items-center gap-2 text-xs text-zinc-500">
+                    <span className="hidden sm:inline">En el sitio</span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={row.status === "published"}
+                      aria-label={`${row.title} visible en el sitio`}
+                      disabled={busyId === row.id}
+                      onClick={() => toggleVisible(row)}
+                      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-60 ${
+                        row.status === "published" ? "bg-emerald-600" : "bg-zinc-300"
+                      }`}
+                    >
+                      <span
+                        className={`absolute top-0.5 size-5 rounded-full bg-white transition-transform ${
+                          row.status === "published" ? "left-5" : "left-0.5"
+                        }`}
+                      />
+                    </button>
+                  </span>
+                ) : null}
                 <Badge tone={TONE[row.status]}>{STATUS_LABELS[row.status]}</Badge>
                 {row.publicHref ? (
                   <ButtonLink href={row.publicHref} variant="outline" size="sm" target="_blank" rel="noopener noreferrer">
