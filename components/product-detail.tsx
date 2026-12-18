@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SplitName } from "@/components/split-name";
-import { baffleSlimVariants, paletteFor, type Product, type Swatch } from "@/lib/catalog";
+import { baffleSlimVariants, colorCategories, colorCategoryLabel, paletteFor, type Product, type Swatch } from "@/lib/catalog";
 
 const BaffleSlimView = dynamic(
   () => import("@/components/baffle-slim-view").then((mod) => mod.BaffleSlimView),
@@ -92,7 +92,7 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
     return show.downloadGuide;
   });
   const quoteParams = new URLSearchParams({ interes: displayName });
-  if (show.colors && color) quoteParams.set("color", color.label);
+  if (show.colors && color) quoteParams.set("color", `${color.label} · ${colorCategoryLabel(color.category)}`);
   const quote = `/nosotros?${quoteParams.toString()}#contacto`;
   const showDescription = show.description && Boolean(details);
   const showBenefits = show.benefits && Boolean(product.benefits?.length);
@@ -148,27 +148,41 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
             <div>
               <p className="mb-3 text-[9px] tracking-[0.25em] text-muted uppercase">
                 Color seleccionado — <span className="text-foreground">{color.label}</span>
+                <span> · {colorCategoryLabel(color.category)}</span>
               </p>
-              <div className="flex flex-wrap gap-2">
-                {palette.map((item, index) => (
-                  <button
-                    key={item.label}
-                    type="button"
-                    title={item.label}
-                    onClick={() => setColorIndex(index)}
-                    className="relative h-9 w-9 shrink-0 overflow-hidden transition-all hover:scale-110"
-                    style={{
-                      border:
-                        colorIndex === index
-                          ? "2px solid var(--foreground)"
-                          : "1px solid var(--border)",
-                      outline: colorIndex === index ? "2px solid var(--background)" : "none",
-                      outlineOffset: colorIndex === index ? "-4px" : "0",
-                    }}
-                  >
-                    <img src={item.swatch} alt={item.label} className="absolute inset-0 h-full w-full object-cover" />
-                  </button>
-                ))}
+              <div className="space-y-4">
+                {colorCategories.map((category) => {
+                  const items = palette.flatMap((item, index) =>
+                    item.category === category.id ? [{ item, index }] : [],
+                  );
+                  if (!items.length) return null;
+                  return (
+                    <div key={category.id}>
+                      <p className="mb-2 text-[9px] tracking-[0.22em] text-muted uppercase">{category.label}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {items.map(({ item, index }) => (
+                          <button
+                            key={item.label}
+                            type="button"
+                            title={`${item.label} · ${category.label}`}
+                            onClick={() => setColorIndex(index)}
+                            className="relative h-9 w-9 shrink-0 overflow-hidden transition-all hover:scale-110"
+                            style={{
+                              border:
+                                colorIndex === index
+                                  ? "2px solid var(--foreground)"
+                                  : "1px solid var(--border)",
+                              outline: colorIndex === index ? "2px solid var(--background)" : "none",
+                              outlineOffset: colorIndex === index ? "-4px" : "0",
+                            }}
+                          >
+                            <img src={item.swatch} alt={item.label} className="absolute inset-0 h-full w-full object-cover" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
             )}

@@ -1,7 +1,23 @@
 /* Generated from the Luft V3 prototype. */
 export type Spec = { label: string; value: string };
 
-export type Swatch = { label: string; swatch: string; custom?: boolean };
+export const colorCategories = [
+  { id: "essential", label: "Essential" },
+  { id: "signature", label: "Signature" },
+  { id: "print", label: "Print" },
+] as const;
+
+export type ColorCategory = (typeof colorCategories)[number]["id"];
+
+export type Swatch = { label: string; swatch: string; category: ColorCategory; custom?: boolean };
+
+export function isColorCategory(value: string): value is ColorCategory {
+  return colorCategories.some((item) => item.id === value);
+}
+
+export function colorCategoryLabel(category: ColorCategory) {
+  return colorCategories.find((item) => item.id === category)?.label ?? "Essential";
+}
 
 export type Product = {
   id: string;
@@ -1305,86 +1321,39 @@ export const projects: Project[] = [
   }
 ];
 export const colors = [
-  {
-    "label": "Aqua",
-    "swatch": "/media/Aqua.b399de21.png"
-  },
-  {
-    "label": "Ash",
-    "swatch": "/media/Ash.40c63d75.png"
-  },
-  {
-    "label": "Blue Powder",
-    "swatch": "/media/Blue_Powder.aa9e31a0.png"
-  },
-  {
-    "label": "Blueberry",
-    "swatch": "/media/Blueberry.cd73de2e.png"
-  },
-  {
-    "label": "Cammel",
-    "swatch": "/media/Cammel.01660e5b.png"
-  },
-  {
-    "label": "Charcoal",
-    "swatch": "/media/Charcoal.72cfe852.png"
-  },
-  {
-    "label": "Cherry",
-    "swatch": "/media/Cherry.c8406b91.png"
-  },
-  {
-    "label": "Cyan",
-    "swatch": "/media/Cyan.7505810a.png"
-  },
-  {
-    "label": "Dark Grey",
-    "swatch": "/media/Dark_Grey.bc7cf5c8.png"
-  },
-  {
-    "label": "Deep Teal",
-    "swatch": "/media/deep_teal.7ff98dd1.png"
-  },
-  {
-    "label": "Denim Blue",
-    "swatch": "/media/Denim_Blue.1d2e92d2.png"
-  },
-  {
-    "label": "Emerald",
-    "swatch": "/media/Emerald.090635e5.png"
-  },
-  {
-    "label": "Jet Black",
-    "swatch": "/media/Jet_Black-1.ef9110ec.png"
-  },
-  {
-    "label": "Lemon",
-    "swatch": "/media/Lemon-1.03ca36dc.png"
-  },
-  {
-    "label": "Light Blue",
-    "swatch": "/media/Light_Blue-1.12f004e4.png"
-  },
-  {
-    "label": "Marble",
-    "swatch": "/media/Marble-1.7b5843f7.png"
-  },
-  {
-    "label": "Storm",
-    "swatch": "/media/Storm-1.e9c28986.png"
-  },
-  {
-    "label": "Tangerine",
-    "swatch": "/media/Tangerine-1.2545309c.png"
-  },
-  {
-    "label": "Taupe",
-    "swatch": "/media/Taupe-1.627a2183.png"
-  },
-  {
-    "label": "Valentine",
-    "swatch": "/media/Valentine-1.67039f47.png"
-  }
+  { label: "Across", swatch: "/media/Across.kp31.jpg", category: "essential" },
+  { label: "Ash", swatch: "/media/Ash.40c63d75.png", category: "essential" },
+  { label: "Blueberry", swatch: "/media/Blueberry.cd73de2e.png", category: "essential" },
+  { label: "Cammel", swatch: "/media/Cammel.01660e5b.png", category: "essential" },
+  { label: "Charcoal", swatch: "/media/Charcoal.72cfe852.png", category: "essential" },
+  { label: "Cherry", swatch: "/media/Cherry.c8406b91.png", category: "essential" },
+  { label: "Citrus", swatch: "/media/Citrus.kp49.jpg", category: "essential" },
+  { label: "Cyan", swatch: "/media/Cyan.7505810a.png", category: "essential" },
+  { label: "Dark Grey", swatch: "/media/Dark_Grey.bc7cf5c8.png", category: "essential" },
+  { label: "Denim Blue", swatch: "/media/Denim_Blue.1d2e92d2.png", category: "essential" },
+  { label: "Emerald", swatch: "/media/Emerald.090635e5.png", category: "essential" },
+  { label: "Frog", swatch: "/media/Frog.kp14.jpg", category: "essential" },
+  { label: "Grasshopper", swatch: "/media/Grasshopper.kp13.jpg", category: "essential" },
+  { label: "Jet Black", swatch: "/media/Jet_Black-1.ef9110ec.png", category: "essential" },
+  { label: "Late", swatch: "/media/Late.kp05.jpg", category: "essential" },
+  { label: "Marble", swatch: "/media/Marble-1.7b5843f7.png", category: "essential" },
+  { label: "Olive", swatch: "/media/Olive.kp32.jpg", category: "essential" },
+  { label: "Pink", swatch: "/media/Pink.kp46.jpg", category: "essential" },
+  { label: "Pumkin", swatch: "/media/Pumkin.kp03.jpg", category: "essential" },
+  { label: "Purple", swatch: "/media/Purple.kp19.jpg", category: "essential" },
+  { label: "Storm", swatch: "/media/Storm-1.e9c28986.png", category: "essential" },
+  { label: "Sunshine", swatch: "/media/Sunshine.jpg", category: "essential" },
+  { label: "Taro", swatch: "/media/Taro.kp107.jpg", category: "essential" },
+  { label: "Taupe", swatch: "/media/Taupe-1.627a2183.png", category: "essential" },
+  { label: "Aqua", swatch: "/media/Aqua.b399de21.png", category: "signature" },
+  { label: "Blue Powder", swatch: "/media/Blue_Powder.aa9e31a0.png", category: "signature" },
+  { label: "Brick", swatch: "/media/Brick.bz48.jpg", category: "signature" },
+  { label: "Deep Teal", swatch: "/media/deep_teal.7ff98dd1.png", category: "signature" },
+  { label: "Lemon", swatch: "/media/Lemon-1.03ca36dc.png", category: "signature" },
+  { label: "Light Blue", swatch: "/media/Light_Blue-1.12f004e4.png", category: "signature" },
+  { label: "Tangerine", swatch: "/media/Tangerine-1.2545309c.png", category: "signature" },
+  { label: "Valentine", swatch: "/media/Valentine-1.67039f47.png", category: "signature" },
+  { label: "Wood", swatch: "/media/Wood.kp04.jpg", category: "print" },
 ] as const;
 
 export function paletteFor<T extends Swatch>(palette: readonly T[], disabled: readonly string[] | undefined) {

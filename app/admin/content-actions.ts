@@ -11,6 +11,7 @@ import { requireSession } from "@/cms/session";
 import { store } from "@/cms/store";
 import { ROLE_RANK, type LeadStatus, type Status } from "@/cms/text";
 import { parseResource, type ActionResult } from "@/cms/validate";
+import { isColorCategory, type ColorCategory } from "@/lib/catalog";
 import { SUPABASE_URL, isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -238,20 +239,24 @@ export async function uploadMedia(formData: FormData): Promise<
 }
 
 export async function addPaletteColor(formData: FormData): Promise<
-  { ok: true; color: { label: string; swatch: string; custom: true } } | { ok: false; error: string }
+  { ok: true; color: { label: string; swatch: string; category: ColorCategory; custom: true } } | { ok: false; error: string }
 > {
   const session = await requireSession();
   if (ROLE_RANK[session.role] < ROLE_RANK.editor) return { ok: false, error: "No tienes permiso para agregar colores." };
   const label = normalizeColorLabel(String(formData.get("label") ?? ""));
   if (!isColorLabel(label)) return { ok: false, error: "Escribe el nombre del color, hasta 40 caracteres." };
+  const rawCategory = String(formData.get("category") ?? "");
+  const category: ColorCategory = isColorCategory(rawCategory) ? rawCategory : "essential";
   const palette = await loadPalette();
   if (palette.some((color) => color.label.toLowerCase() === label.toLowerCase())) {
     return { ok: false, error: "Ya hay un color con ese nombre." };
   }
   const uploaded = await uploadMedia(formData);
   if (!uploaded.ok) return uploaded;
-  const extra = palette.filter((color) => color.custom).map((color) => ({ label: color.label, swatch: color.swatch }));
-  const saved = await savePalette([...extra, { label, swatch: uploaded.url }]);
+  const extra = palette
+    .filter((color) => color.custom)
+    .map((color) => ({ label: color.label, swatch: color.swatch, category: color.category }));
+  const saved = await savePalette([...extra, { label, swatch: uploaded.url, category }]);
   const error = asError(saved);
   if (error) return error;
   await store().audit({
@@ -260,7 +265,7 @@ export async function addPaletteColor(formData: FormData): Promise<
     resource: "palette",
   });
   refresh(["/productos"]);
-  return { ok: true, color: { label, swatch: uploaded.url, custom: true } };
+  return { ok: true, color: { label, swatch: uploaded.url, category, custom: true } };
 }
 
 export async function removePaletteColor(label: string): Promise<ActionResult> {
@@ -268,7 +273,9 @@ export async function removePaletteColor(label: string): Promise<ActionResult> {
   if (ROLE_RANK[session.role] < ROLE_RANK.editor) return { ok: false, error: "No tienes permiso para quitar colores." };
   const name = normalizeColorLabel(label);
   const palette = await loadPalette();
-  const extra = palette.filter((color) => color.custom).map((color) => ({ label: color.label, swatch: color.swatch }));
+  const extra = palette
+    .filter((color) => color.custom)
+    .map((color) => ({ label: color.label, swatch: color.swatch, category: color.category }));
   if (!extra.some((color) => color.label.toLowerCase() === name.toLowerCase())) {
     return { ok: false, error: "Ese color forma parte del catálogo. Desmárcalo en el producto si no se ofrece." };
   }

@@ -290,7 +290,7 @@ function builtInResources(): Resource[] {
               label: "Colores disponibles",
               type: "colors",
               wide: true,
-              help: "Desmarca los que este producto no ofrece. Un color nuevo se agrega aquí con su nombre y una foto del fieltro.",
+              help: "Desmarca los que este producto no ofrece. Essential, Signature y Print son categorías de precio. Un color nuevo se agrega aquí con su nombre, su categoría y una foto del fieltro.",
             },
             { name: "show_benefits", label: "Mostrar beneficios", type: "boolean", defaultOn: true, wide: true },
             { name: "benefits", label: "Beneficios", type: "textarea", rows: 5, wide: true, help: "Uno por línea." },

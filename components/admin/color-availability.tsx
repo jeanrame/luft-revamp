@@ -3,8 +3,8 @@
 import dynamic from "next/dynamic";
 import { useRef, useState, useTransition } from "react";
 import { addPaletteColor, removePaletteColor } from "@/app/admin/content-actions";
-import { Button, Input, Notice } from "@/components/admin/ui";
-import type { Swatch } from "@/lib/catalog";
+import { Button, Input, Notice, Select } from "@/components/admin/ui";
+import { colorCategories, type ColorCategory, type Swatch } from "@/lib/catalog";
 
 const BaffleSlimView = dynamic(
   () => import("@/components/baffle-slim-view").then((mod) => mod.BaffleSlimView),
@@ -43,6 +43,7 @@ export function ColorAvailability({
     () => initialPalette.find((color) => initialSelection(initialPalette, stored).has(color.label))?.label ?? "",
   );
   const [colorName, setColorName] = useState("");
+  const [category, setCategory] = useState<ColorCategory>("essential");
   const [fileName, setFileName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -77,6 +78,7 @@ export function ColorAvailability({
     }
     const body = new FormData();
     body.set("label", colorName);
+    body.set("category", category);
     body.set("file", file);
     body.set("alt", colorName.trim());
     startTransition(async () => {
@@ -121,54 +123,65 @@ export function ColorAvailability({
       {help ? <p className="mt-1 text-xs text-zinc-500">{help}</p> : null}
       <div className={`mt-3 grid gap-4 ${hasModel ? "md:grid-cols-[1fr_280px]" : ""}`}>
         <div>
-          <div className="flex flex-wrap gap-2">
-            {palette.map((color) => {
-              const active = enabled.has(color.label);
-              const selected = previewColor?.label === color.label;
+          <div className="space-y-4">
+            {colorCategories.map((group) => {
+              const items = palette.filter((color) => color.category === group.id);
+              if (!items.length) return null;
               return (
-                <div
-                  key={color.label}
-                  className={`flex items-center gap-2 border px-2 py-1.5 text-xs ${
-                    selected ? "border-zinc-900" : "border-zinc-200"
-                  }`}
-                >
-                  <input
-                    id={`${name}-${color.label}`}
-                    type="checkbox"
-                    name={name}
-                    value={color.label}
-                    checked={active}
-                    disabled={!canEdit}
-                    onChange={() => toggle(color.label)}
-                    className="size-4 accent-zinc-900"
-                  />
-                  <button
-                    type="button"
-                    title={color.label}
-                    onClick={() => {
-                      if (!active) {
-                        if (canEdit) toggle(color.label);
-                        return;
-                      }
-                      setPreview(color.label);
-                    }}
-                    className="relative h-7 w-7 shrink-0 overflow-hidden border border-zinc-200"
-                  >
-                    <img src={color.swatch} alt="" className="absolute inset-0 h-full w-full object-cover" />
-                  </button>
-                  <label htmlFor={`${name}-${color.label}`} className="text-zinc-700">
-                    {color.label}
-                  </label>
-                  {color.custom && canEdit ? (
-                    <button
-                      type="button"
-                      className="text-zinc-400 hover:text-zinc-900"
-                      disabled={pending}
-                      onClick={() => removeColor(color)}
-                    >
-                      Quitar
-                    </button>
-                  ) : null}
+                <div key={group.id}>
+                  <p className="mb-2 text-[11px] font-medium tracking-[0.16em] text-zinc-500 uppercase">{group.label}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {items.map((color) => {
+                      const active = enabled.has(color.label);
+                      const selected = previewColor?.label === color.label;
+                      return (
+                        <div
+                          key={color.label}
+                          className={`flex items-center gap-2 border px-2 py-1.5 text-xs ${
+                            selected ? "border-zinc-900" : "border-zinc-200"
+                          }`}
+                        >
+                          <input
+                            id={`${name}-${color.label}`}
+                            type="checkbox"
+                            name={name}
+                            value={color.label}
+                            checked={active}
+                            disabled={!canEdit}
+                            onChange={() => toggle(color.label)}
+                            className="size-4 accent-zinc-900"
+                          />
+                          <button
+                            type="button"
+                            title={color.label}
+                            onClick={() => {
+                              if (!active) {
+                                if (canEdit) toggle(color.label);
+                                return;
+                              }
+                              setPreview(color.label);
+                            }}
+                            className="relative h-7 w-7 shrink-0 overflow-hidden border border-zinc-200"
+                          >
+                            <img src={color.swatch} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                          </button>
+                          <label htmlFor={`${name}-${color.label}`} className="text-zinc-700">
+                            {color.label}
+                          </label>
+                          {color.custom && canEdit ? (
+                            <button
+                              type="button"
+                              className="text-zinc-400 hover:text-zinc-900"
+                              disabled={pending}
+                              onClick={() => removeColor(color)}
+                            >
+                              Quitar
+                            </button>
+                          ) : null}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               );
             })}
@@ -189,6 +202,16 @@ export function ColorAvailability({
                       if (event.key === "Enter") event.preventDefault();
                     }}
                   />
+                </label>
+                <label className="flex w-36 flex-col gap-1.5 text-xs text-zinc-500">
+                  Categoría
+                  <Select value={category} disabled={pending} onChange={(event) => setCategory(event.target.value as ColorCategory)}>
+                    {colorCategories.map((group) => (
+                      <option key={group.id} value={group.id}>
+                        {group.label}
+                      </option>
+                    ))}
+                  </Select>
                 </label>
                 <label className="flex min-w-48 flex-col gap-1.5 text-xs text-zinc-500">
                   Foto del fieltro
