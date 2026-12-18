@@ -7,6 +7,7 @@ import type { Field, Resource } from "@/cms/resources";
 import { datetimeLocal } from "@/cms/validate";
 import { mediaValue, STATUS_LABELS, text, type Status } from "@/cms/text";
 import type { Entry } from "@/cms/types";
+import { ColorAvailability } from "@/components/admin/color-availability";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { MediaField } from "@/components/admin/media-field";
 import { Button, ButtonLink, FieldShell, Input, Notice, Select, Textarea } from "@/components/admin/ui";
@@ -39,6 +40,19 @@ export function EditorForm({
 
   function renderField(field: Field): ReactNode {
     const wide = field.wide ? "md:col-span-2" : undefined;
+    if (field.type === "colors") {
+      return (
+        <ColorAvailability
+          key={field.name}
+          name={field.name}
+          label={field.label}
+          help={field.help}
+          stored={data[field.name]}
+          slug={entry?.slug ?? ""}
+          canEdit={canEdit}
+        />
+      );
+    }
     if (field.type === "media") {
       return (
         <div key={field.name} className={wide}>

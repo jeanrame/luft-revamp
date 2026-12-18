@@ -1,10 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SplitName } from "@/components/split-name";
-import { baffleSlimVariants, colors, type Product } from "@/lib/catalog";
+import { baffleSlimVariants, paletteFor, type Product } from "@/lib/catalog";
+
+const BaffleSlimView = dynamic(
+  () => import("@/components/baffle-slim-view").then((mod) => mod.BaffleSlimView),
+  { ssr: false },
+);
 
 const fallbackShow = {
   highlights: true,
@@ -22,11 +28,12 @@ const fallbackShow = {
 };
 
 export function ProductDetail({ product, related }: { product: Product; related: Product[] }) {
+  const palette = useMemo(() => paletteFor(product.disabledColors), [product]);
   const [colorIndex, setColorIndex] = useState(0);
   const [cut, setCut] = useState<"simple" | "wave" | "zigzag">("simple");
   const [suspension, setSuspension] = useState<"simple" | "rack">("simple");
   const [density, setDensity] = useState<"soft" | "medium" | "high" | null>(null);
-  const color = colors[colorIndex];
+  const color = palette[colorIndex];
 
   const displayName = useMemo(() => {
     if (product.id !== "baffle-slim") return product.name;
@@ -55,7 +62,8 @@ export function ProductDetail({ product, related }: { product: Product; related:
           : "Panel con diseño ranurado que abarca del 40 al 60% de la placa.";
 
   const show = product.show ?? fallbackShow;
-  const image = resolveImage(product, show.colors ? color.label : "", cut, suspension);
+  const image = resolveImage(product, show.colors && color ? color.label : "", cut, suspension);
+  const showBaffleModel = product.id === "baffle-slim" && suspension === "simple" && Boolean(color);
   const specs = product.specsTable ?? [
     { label: "NRC", value: "0.55 – 0.60" },
     { label: "Material", value: "Fibra de poliéster" },
@@ -76,7 +84,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
     return show.downloadGuide;
   });
   const quoteParams = new URLSearchParams({ interes: displayName });
-  if (show.colors && color.label) quoteParams.set("color", color.label);
+  if (show.colors && color) quoteParams.set("color", color.label);
   const quote = `/nosotros?${quoteParams.toString()}#contacto`;
   const showDescription = show.description && Boolean(details);
   const showBenefits = show.benefits && Boolean(product.benefits?.length);
@@ -128,13 +136,13 @@ export function ProductDetail({ product, related }: { product: Product; related:
               </div>
             )}
 
-            {show.colors && (
+            {show.colors && color && (
             <div>
               <p className="mb-3 text-[9px] tracking-[0.25em] text-muted uppercase">
                 Color seleccionado — <span className="text-foreground">{color.label}</span>
               </p>
               <div className="flex flex-wrap gap-2">
-                {colors.map((item, index) => (
+                {palette.map((item, index) => (
                   <button
                     key={item.label}
                     type="button"
@@ -235,11 +243,15 @@ export function ProductDetail({ product, related }: { product: Product; related:
 
           <div className="mx-auto w-4/5">
             <div className="relative aspect-square overflow-hidden bg-secondary">
-              <img
-                src={image}
-                alt={show.colors ? `${displayName} — ${color.label}` : displayName}
-                className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
-              />
+              {showBaffleModel && color ? (
+                <BaffleSlimView swatch={color.swatch} label={color.label} cut={cut} />
+              ) : (
+                <img
+                  src={image}
+                  alt={show.colors && color ? `${displayName} — ${color.label}` : displayName}
+                  className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
+                />
+              )}
             </div>
           </div>
         </div>

@@ -66,7 +66,7 @@ export const STATUS_LABELS = {
 
 export const LEAD_LABELS = {
   new: "Nuevo",
-  contacted: "Contactado",
+  contacted: "En proceso",
   closed: "Cerrado",
 } as const;
 

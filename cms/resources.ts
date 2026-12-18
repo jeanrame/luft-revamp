@@ -20,7 +20,8 @@ export type Field =
   | (FieldBase & { type: "select"; options: Option[] })
   | (FieldBase & { type: "status" })
   | (FieldBase & { type: "datetime" })
-  | (FieldBase & { type: "media" });
+  | (FieldBase & { type: "media" })
+  | (FieldBase & { type: "colors" });
 
 export type Column = { key: string; label: string };
 
@@ -233,7 +234,7 @@ function builtInResources(): Resource[] {
       resources.push(
         collectionResource(
           module,
-          "Fichas del catálogo. Los renders de color y los cortes del Baffle Slim siguen en el diseño de la ficha.",
+          "Fichas del catálogo. Los colores marcados son los que se ofrecen. Si el producto tiene modelo, la vista previa usa el mismo visor del sitio.",
           [
             {
               name: "category",
@@ -281,6 +282,13 @@ function builtInResources(): Resource[] {
               label: "Mostrar colores",
               type: "boolean",
               defaultOn: true,
+            },
+            {
+              name: "disabled_colors",
+              label: "Colores disponibles",
+              type: "colors",
+              wide: true,
+              help: "Desmarca los que este producto no ofrece. Un color nuevo del catálogo queda disponible hasta que lo desmarques.",
             },
             {
               name: "show_description",

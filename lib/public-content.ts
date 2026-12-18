@@ -138,6 +138,11 @@ function productFrom(entry: Entry): Product {
       related: entry.data.show_related !== false,
     },
     colorRenders: base?.colorRenders,
+    ...(Array.isArray(entry.data.disabled_colors)
+      ? {
+          disabledColors: entry.data.disabled_colors.filter((item): item is string => typeof item === "string"),
+        }
+      : {}),
   };
 }
 

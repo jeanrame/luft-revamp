@@ -22,6 +22,8 @@ export type Product = {
   highlights?: Spec[];
   downloads?: { id: "sheet" | "cad" | "guide"; label: string; sub: string }[];
   show?: ProductSections;
+  /** Colores del catálogo que este producto no ofrece. Si falta, ofrece todos. */
+  disabledColors?: string[];
 };
 
 export type ProductSections = {
@@ -1382,6 +1384,12 @@ export const colors = [
     "swatch": "/media/Valentine-1.67039f47.png"
   }
 ] as const;
+
+export function paletteFor(disabled: readonly string[] | undefined) {
+  if (!disabled?.length) return colors;
+  const blocked = new Set(disabled);
+  return colors.filter((color) => !blocked.has(color.label));
+}
 export const assets = {
   "logo": "/media/Disen_o_sin_ti_tulo__11_.45820d79.png",
   "hero": "/media/animacion_inicio_luft__3_.ba723efc.mp4",

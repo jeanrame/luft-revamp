@@ -1,5 +1,6 @@
 import { site } from "@/cms/config";
 import type { Field, Resource } from "@/cms/resources";
+import { colors } from "@/lib/catalog";
 import { slugify, type Status } from "@/cms/text";
 import type { EntryInput } from "@/cms/types";
 
@@ -58,6 +59,15 @@ export function parseResource(resource: Resource, formData: FormData): ActionRes
 
     if (field.type === "boolean") {
       data[field.name] = read(formData, field.name) === "1";
+      continue;
+    }
+
+    if (field.type === "colors") {
+      const known = new Set<string>(colors.map((color) => color.label));
+      const enabled = new Set(
+        formData.getAll(field.name).filter((value): value is string => typeof value === "string" && known.has(value)),
+      );
+      data[field.name] = colors.map((color) => color.label).filter((label) => !enabled.has(label));
       continue;
     }
 

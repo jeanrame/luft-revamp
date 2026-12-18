@@ -18,6 +18,7 @@ export function ContactForm({
 }) {
   const [state, action, pending] = useActionState(submitContact, null);
   const [interest, setInterest] = useState(initialInterest);
+  const [projectType, setProjectType] = useState("");
   const color = interest === initialInterest ? initialColor : "";
 
   if (state?.ok) {
@@ -50,7 +51,8 @@ export function ContactForm({
         <select
           name="tipo"
           required
-          defaultValue=""
+          value={projectType}
+          onChange={(event) => setProjectType(event.target.value)}
           className="w-full border border-border bg-transparent px-3 py-3 text-sm outline-none focus:border-foreground"
         >
           <option value="" disabled>
@@ -61,6 +63,15 @@ export function ContactForm({
           ))}
         </select>
       </label>
+      {projectType === "Otro" ? (
+        <Field
+          label="Especifica el tipo de proyecto"
+          name="tipo_otro"
+          placeholder="Describe el tipo de proyecto"
+          required
+          maxLength={120}
+        />
+      ) : null}
       <label className="block">
         <span className="mb-2 block text-[9px] tracking-[0.2em] text-muted uppercase">
           Artículo de interés
@@ -120,12 +131,14 @@ function Field({
   placeholder,
   required,
   type = "text",
+  maxLength,
 }: {
   label: string;
   name: string;
   placeholder: string;
   required?: boolean;
   type?: string;
+  maxLength?: number;
 }) {
   return (
     <label className="block">
@@ -134,6 +147,7 @@ function Field({
         name={name}
         type={type}
         required={required}
+        maxLength={maxLength}
         placeholder={placeholder}
         className="w-full border border-border bg-transparent px-3 py-3 text-sm outline-none placeholder:text-muted/70 focus:border-foreground"
       />
