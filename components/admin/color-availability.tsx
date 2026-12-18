@@ -15,7 +15,7 @@ function initialSelection(disabled: unknown) {
   const blocked = new Set(
     Array.isArray(disabled) ? disabled.filter((item): item is string => typeof item === "string") : [],
   );
-  return new Set(colors.map((color) => color.label).filter((label) => !blocked.has(label)));
+  return new Set<string>(colors.map((color) => color.label).filter((label) => !blocked.has(label)));
 }
 
 export function ColorAvailability({
