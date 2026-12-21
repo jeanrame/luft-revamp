@@ -15,14 +15,20 @@ import { isColorCategory, type ColorCategory } from "@/lib/catalog";
 import { SUPABASE_URL, isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-const MIME: Record<string, string> = {
+const IMAGE_MIME: Record<string, string> = {
   "image/jpeg": ".jpg",
   "image/png": ".png",
   "image/webp": ".webp",
   "image/gif": ".gif",
 };
 
-const MAX_BYTES = 8 * 1024 * 1024;
+const VIDEO_MIME: Record<string, string> = {
+  "video/mp4": ".mp4",
+  "video/webm": ".webm",
+};
+
+const IMAGE_MAX_BYTES = 8 * 1024 * 1024;
+const VIDEO_MAX_BYTES = 20 * 1024 * 1024;
 
 function asError(result: unknown): { ok: false; error: string } | null {
   if (result && typeof result === "object" && "ok" in result && result.ok === false && "error" in result) {
@@ -194,9 +200,12 @@ export async function uploadMedia(formData: FormData): Promise<
   if (ROLE_RANK[session.role] < ROLE_RANK.editor) return { ok: false, error: "No tienes permiso para subir archivos." };
   const file = formData.get("file");
   if (!(file instanceof File)) return { ok: false, error: "Elige un archivo." };
-  const extension = MIME[file.type];
-  if (!extension) return { ok: false, error: "Usa JPG, PNG, WebP o GIF." };
-  if (file.size > MAX_BYTES) return { ok: false, error: "El archivo pesa más de 8 MB." };
+  const extension = IMAGE_MIME[file.type] ?? VIDEO_MIME[file.type];
+  if (!extension) return { ok: false, error: "Usa JPG, PNG, WebP, GIF, MP4 o WebM." };
+  const video = file.type in VIDEO_MIME;
+  if (file.size > (video ? VIDEO_MAX_BYTES : IMAGE_MAX_BYTES)) {
+    return { ok: false, error: video ? "El video pesa más de 20 MB." : "El archivo pesa más de 8 MB." };
+  }
   const alt = String(formData.get("alt") ?? "").slice(0, 180);
   const id = crypto.randomUUID();
   const filename = `${id}${extension}`;
@@ -236,6 +245,37 @@ export async function uploadMedia(formData: FormData): Promise<
   const failure = asError(saved);
   if (failure) return failure;
   return { ok: true, id, url, alt };
+}
+
+export async function registerUploadedMedia(input: {
+  id: string;
+  mime: string;
+  alt: string;
+}): Promise<{ ok: true; id: string; url: string; alt: string } | { ok: false; error: string }> {
+  const session = await requireSession();
+  if (ROLE_RANK[session.role] < ROLE_RANK.editor) return { ok: false, error: "No tienes permiso para subir archivos." };
+  const extension = VIDEO_MIME[input.mime];
+  if (!extension) return { ok: false, error: "Usa MP4 o WebM." };
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.id)) {
+    return { ok: false, error: "No se pudo registrar el video." };
+  }
+  if (!isSupabaseConfigured) return { ok: false, error: "El almacenamiento no está disponible." };
+  const alt = input.alt.slice(0, 180);
+  const filename = `${input.id}${extension}`;
+  const storagePath = `${input.id}/${filename}`;
+  const url = `${SUPABASE_URL}/storage/v1/object/public/cms-media/${storagePath}`;
+  const saved = await store().saveMedia({
+    id: input.id,
+    url,
+    path: storagePath,
+    alt,
+    mime: input.mime,
+    createdAt: new Date().toISOString(),
+    createdBy: session.mode === "remote" ? session.userId : null,
+  });
+  const failure = asError(saved);
+  if (failure) return failure;
+  return { ok: true, id: input.id, url, alt };
 }
 
 export async function addPaletteColor(formData: FormData): Promise<

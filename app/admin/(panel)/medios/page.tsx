@@ -21,7 +21,11 @@ export default async function MediaPage() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {media.map((asset) => (
             <li key={asset.id} className="overflow-hidden rounded-lg border border-zinc-200 bg-white">
-              <img src={asset.url} alt={asset.alt || "Archivo"} className="h-40 w-full object-cover" />
+              {asset.mime.startsWith("video/") ? (
+                <video src={asset.url} muted playsInline controls className="h-40 w-full bg-black object-cover" />
+              ) : (
+                <img src={asset.url} alt={asset.alt || "Archivo"} className="h-40 w-full object-cover" />
+              )}
               <div className="px-3 py-3">
                 <p className="text-xs text-zinc-500">{formatWhen(asset.createdAt)}</p>
                 {canWrite(session.role) ? <MediaAltForm id={asset.id} alt={asset.alt} /> : <p className="mt-2 text-sm text-zinc-800">{asset.alt || "Sin texto alternativo"}</p>}

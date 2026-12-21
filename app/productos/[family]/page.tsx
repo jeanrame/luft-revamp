@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SplitName } from "@/components/split-name";
-import { loadFamily, loadProducts, productsIn } from "@/lib/public-content";
+import { loadFamily, loadProducts, productsIn, requireSection } from "@/lib/public-content";
 
 type Params = { family: string };
 
@@ -21,6 +21,7 @@ export async function generateMetadata({
 }
 
 export default async function FamilyPage({ params }: { params: Promise<Params> }) {
+  await requireSection("productos");
   const { family: id } = await params;
   const [family, products] = await Promise.all([loadFamily(id), loadProducts()]);
   if (!family) notFound();

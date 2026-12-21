@@ -2,10 +2,10 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SplitName } from "@/components/split-name";
 import { assets, getProduct, homeSolutions } from "@/lib/catalog";
-import { loadHome, loadProducts } from "@/lib/public-content";
+import { loadHome, loadProducts, loadSections } from "@/lib/public-content";
 
 export default async function HomePage() {
-  const [home, products] = await Promise.all([loadHome(), loadProducts()]);
+  const [home, products, sections] = await Promise.all([loadHome(), loadProducts(), loadSections()]);
   const cards = homeSolutions.map((item) => ({
     ...item,
     product: products.find((product) => product.id === item.productId) ?? getProduct(item.productId)!,
@@ -16,7 +16,7 @@ export default async function HomePage() {
     <main className="pt-16">
       <section className="relative w-full bg-neutral-900" style={{ height: "calc(100vh - 64px)" }}>
         <video
-          src={assets.hero}
+          src={home.video}
           autoPlay
           muted
           loop
@@ -42,6 +42,7 @@ export default async function HomePage() {
             </span>
           </h1>
           <div className="flex items-center gap-3">
+            {sections.soluciones ? (
             <Link
               href="/soluciones"
               className="group flex items-center gap-2 rounded-full border border-white/35 px-5 py-3 text-sm text-white transition-colors hover:bg-white hover:text-black"
@@ -49,6 +50,8 @@ export default async function HomePage() {
               Nuestros servicios
               <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
+            ) : null}
+            {sections.productos ? (
             <Link
               href="/productos"
               className="group flex items-center gap-2 rounded-full border border-white/35 px-5 py-3 text-sm text-white transition-colors hover:bg-white hover:text-black"
@@ -56,6 +59,7 @@ export default async function HomePage() {
               Ver productos
               <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
+            ) : null}
           </div>
         </div>
       </section>
@@ -79,9 +83,11 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {sections.productos ? (
       <section className="mx-auto max-w-[1800px] px-10 pb-28 lg:px-20">
         <div className="mb-9 flex items-baseline justify-between">
           <h2 className="font-display text-3xl font-light lg:text-4xl">Nuestras Soluciones</h2>
+          {sections.productos ? (
           <Link
             href="/productos"
             className="group flex items-center gap-2 text-sm text-muted transition-colors hover:text-foreground"
@@ -89,6 +95,7 @@ export default async function HomePage() {
             Ver todos
             <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
           </Link>
+          ) : null}
         </div>
         <div
           className="solutions-grid grid gap-[15px]"
@@ -139,6 +146,7 @@ export default async function HomePage() {
           </Link>
         </div>
       </section>
+      ) : null}
 
       <section className="mx-auto max-w-[1800px] px-10 py-24 lg:px-20">
         <div className="grid items-center gap-16 lg:grid-cols-2">
@@ -151,6 +159,7 @@ export default async function HomePage() {
               Nuestra área de manufactura integra tecnología CNC, materiales certificados y
               control de calidad que garantizan precisión milimétrica en cada pieza.
             </p>
+            {sections.sustentabilidad ? (
             <Link
               href="/sustentabilidad"
               className="group inline-flex items-center gap-2 bg-foreground px-7 py-3.5 text-sm text-white transition-opacity hover:opacity-80"
@@ -158,6 +167,7 @@ export default async function HomePage() {
               Conoce nuestra manufactura
               <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
+            ) : null}
           </div>
           <div className="relative h-[420px] overflow-hidden bg-secondary">
             <img

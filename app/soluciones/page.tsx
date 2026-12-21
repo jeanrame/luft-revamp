@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { assets } from "@/lib/catalog";
-import { loadProjects } from "@/lib/public-content";
+import { loadProjects, loadSections, requireSection } from "@/lib/public-content";
 
 export const metadata: Metadata = { title: "Soluciones Acústicas" };
 
@@ -32,7 +32,8 @@ const featured = [
 ];
 
 export default async function SolucionesPage() {
-  const projects = await loadProjects();
+  await requireSection("soluciones");
+  const [projects, sections] = await Promise.all([loadProjects(), loadSections()]);
   const cards = featured.map((item) => ({
     ...item,
     project: projects.find((project) => project.id === item.id)!,
@@ -72,6 +73,7 @@ export default async function SolucionesPage() {
             <p className="mb-6 text-base leading-snug opacity-90">
               trabajamos contigo en cada etapa.
             </p>
+            {sections.nosotros ? (
             <Link
               href="/nosotros#contacto"
               className="group inline-flex items-center gap-2 border border-white/60 px-6 py-3 text-sm transition-colors hover:bg-white hover:text-black"
@@ -79,6 +81,7 @@ export default async function SolucionesPage() {
               Contáctanos
               <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
+            ) : null}
           </div>
         </div>
       </section>
@@ -101,6 +104,7 @@ export default async function SolucionesPage() {
           ))}
         </div>
       </section>
+      {sections.proyectos ? (
       <section className="mx-auto max-w-[1800px] border-t border-border px-10 py-20 lg:px-20">
         <div className="mb-10 flex items-baseline justify-between">
           <div>
@@ -130,12 +134,14 @@ export default async function SolucionesPage() {
           ))}
         </div>
       </section>
+      ) : null}
       <section className="border-t border-border">
         <div className="mx-auto grid max-w-[1800px] items-center gap-10 px-10 py-20 lg:grid-cols-[1fr_420px] lg:px-20">
           <h2 className="font-display text-5xl leading-[1.05] font-light lg:text-6xl">
             Trabaja con nosotros.
           </h2>
           <div className="space-y-4">
+            {sections.nosotros ? (
             <Link
               href="/nosotros#contacto"
               className="group flex items-center justify-center gap-2 bg-foreground px-6 py-4 text-sm text-white hover:opacity-80"
@@ -143,12 +149,15 @@ export default async function SolucionesPage() {
               Agenda una cita
               <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
+            ) : null}
+            {sections.productos ? (
             <Link
               href="/productos"
               className="block border border-border px-6 py-4 text-center text-sm hover:border-foreground"
             >
               Explorar catálogo de productos
             </Link>
+            ) : null}
           </div>
         </div>
       </section>

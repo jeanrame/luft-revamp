@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { projects } from "@/lib/catalog";
-import { loadProject, loadProjects } from "@/lib/public-content";
+import { loadProject, loadProjects, requireSection } from "@/lib/public-content";
 
 type Params = { slug: string };
 
@@ -21,6 +21,7 @@ export async function generateMetadata({
 }
 
 export default async function ProjectPage({ params }: { params: Promise<Params> }) {
+  await requireSection("proyectos");
   const { slug } = await params;
   const [project, all] = await Promise.all([loadProject(slug), loadProjects()]);
   if (!project) notFound();

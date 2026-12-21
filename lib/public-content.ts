@@ -1,7 +1,9 @@
 import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
+import { notFound } from "next/navigation";
 import { cache } from "react";
+import { type SectionKey, sectionsFrom } from "@/lib/sections";
 import { listPublished, readPage, readSettings } from "@/cms/content";
 import { loadPalette } from "@/cms/palette";
 import { store, storeMode } from "@/cms/store";
@@ -36,6 +38,7 @@ const HOME = {
   body: "Somos una marca que ofrece soluciones acústicas fabricadas a base de paneles de fibra de poliéster con PET reciclado, en grosor de 12 mm, ideal para muros, plafones, particiones o incluso luminarias decorativas. Contamos con una amplia gama de colores y acabados con imitación de madera impresa, instalación sencilla, excelentes índices de NRC y certificaciones.",
   image: assets.philosophy,
   imageAlt: "Corporativo Farmacias del Ahorro — instalación Macrocell",
+  video: assets.hero,
 };
 
 function linesOf(value: unknown) {
@@ -247,6 +250,19 @@ export const loadNav = cache(async () => {
   };
 });
 
+export const loadSections = cache(async () => {
+  "use cache";
+  cacheTag("cms");
+  cacheLife("minutes");
+  const page = await readPage("sections");
+  return sectionsFrom(page?.data);
+});
+
+export async function requireSection(key: SectionKey) {
+  const sections = await loadSections();
+  if (!sections[key]) notFound();
+}
+
 export const loadSettings = cache(async () => {
   "use cache";
   cacheTag("cms");
@@ -270,12 +286,14 @@ export const loadHome = cache(async () => {
   const data = page?.data;
   if (!data) return HOME;
   const cover = mediaValue(data.cover);
+  const video = mediaValue(data.hero_video);
   return {
     eyebrow: text(data.eyebrow) || HOME.eyebrow,
     title: text(data.title) || HOME.title,
     body: text(data.subtitle) || HOME.body,
     image: cover?.url || HOME.image,
     imageAlt: cover?.alt || HOME.imageAlt,
+    video: video?.url || HOME.video,
   };
 });
 

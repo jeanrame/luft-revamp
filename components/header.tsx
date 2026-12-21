@@ -5,17 +5,10 @@ import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { assets, type Family } from "@/lib/catalog";
+import { SITE_SECTIONS, type SiteSections } from "@/lib/sections";
 import { SplitName } from "@/components/split-name";
 
 type ReadyProduct = { id: string; name: string; desc: string; coverImg: string };
-
-const links = [
-  { href: "/soluciones", label: "Soluciones Acústicas" },
-  { href: "/configurador", label: "Configurador" },
-  { href: "/proyectos", label: "Proyectos" },
-  { href: "/sustentabilidad", label: "Sustentabilidad y Manufactura" },
-  { href: "/nosotros", label: "Nosotros" },
-];
 
 function isActive(pathname: string, href: string) {
   if (href === "/productos") {
@@ -28,11 +21,14 @@ export function Header({
   ceiling,
   wall,
   ready,
+  sections,
 }: {
   ceiling: Family[];
   wall: Family[];
   ready: ReadyProduct;
+  sections: SiteSections;
 }) {
+  const links = SITE_SECTIONS.filter((section) => sections[section.key]);
   const pathname = usePathname();
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -77,57 +73,38 @@ export function Header({
           </Link>
 
           <nav className="hidden items-center lg:flex">
-            <Link
-              href="/soluciones"
-              className="border-b-2 px-4 py-5 text-sm whitespace-nowrap transition-all"
-              style={{
-                borderColor: isActive(pathname, "/soluciones")
-                  ? "var(--foreground)"
-                  : "transparent",
-                color: isActive(pathname, "/soluciones")
-                  ? "var(--foreground)"
-                  : "var(--muted)",
-              }}
-            >
-              Soluciones Acústicas
-            </Link>
-            <div onMouseEnter={openMega} onMouseLeave={scheduleClose}>
-              <Link
-                href="/productos"
-                className="flex items-center gap-1.5 border-b-2 px-4 py-5 text-sm transition-all"
-                style={{
-                  borderColor: isActive(pathname, "/productos")
-                    ? "var(--foreground)"
-                    : "transparent",
-                  color: isActive(pathname, "/productos")
-                    ? "var(--foreground)"
-                    : "var(--muted)",
-                }}
-              >
-                Productos
-                <ChevronDown
-                  size={13}
-                  className={`transition-transform duration-200 ${megaOpen ? "rotate-180" : ""}`}
-                />
-              </Link>
-            </div>
-            {links.slice(1).map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="border-b-2 px-4 py-5 text-sm whitespace-nowrap transition-all"
-                style={{
-                  borderColor: isActive(pathname, link.href)
-                    ? "var(--foreground)"
-                    : "transparent",
-                  color: isActive(pathname, link.href)
-                    ? "var(--foreground)"
-                    : "var(--muted)",
-                }}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {links.map((link) =>
+              link.key === "productos" ? (
+                <div key={link.href} onMouseEnter={openMega} onMouseLeave={scheduleClose}>
+                  <Link
+                    href={link.href}
+                    className="flex items-center gap-1.5 border-b-2 px-4 py-5 text-sm transition-all"
+                    style={{
+                      borderColor: isActive(pathname, link.href) ? "var(--foreground)" : "transparent",
+                      color: isActive(pathname, link.href) ? "var(--foreground)" : "var(--muted)",
+                    }}
+                  >
+                    {link.label}
+                    <ChevronDown
+                      size={13}
+                      className={`transition-transform duration-200 ${megaOpen ? "rotate-180" : ""}`}
+                    />
+                  </Link>
+                </div>
+              ) : (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="border-b-2 px-4 py-5 text-sm whitespace-nowrap transition-all"
+                  style={{
+                    borderColor: isActive(pathname, link.href) ? "var(--foreground)" : "transparent",
+                    color: isActive(pathname, link.href) ? "var(--foreground)" : "var(--muted)",
+                  }}
+                >
+                  {link.label}
+                </Link>
+              ),
+            )}
           </nav>
 
           <button
@@ -143,11 +120,7 @@ export function Header({
         {mobileOpen && (
           <div className="border-t border-border bg-background lg:hidden">
             <div className="space-y-1 px-8 py-4">
-              {[
-                { href: "/soluciones", label: "Soluciones Acústicas" },
-                { href: "/productos", label: "Productos" },
-                ...links.slice(1),
-              ].map((link) => (
+              {links.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
@@ -167,7 +140,7 @@ export function Header({
         )}
       </header>
 
-      {megaOpen && (
+      {sections.productos && megaOpen && (
         <>
           <div
             className="fixed top-16 right-0 left-0 z-40 border-b border-border bg-background shadow-2xl"

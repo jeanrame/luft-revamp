@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Space_Grotesk } from "next/font/google";
 import localFont from "next/font/local";
 import { SiteChrome } from "@/components/site-chrome";
-import { loadNav, loadSettings } from "@/lib/public-content";
+import { loadNav, loadSections, loadSettings } from "@/lib/public-content";
 import "./globals.css";
 
 const grotesk = Space_Grotesk({
@@ -30,11 +30,11 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [nav, settings] = await Promise.all([loadNav(), loadSettings()]);
+  const [nav, settings, sections] = await Promise.all([loadNav(), loadSettings(), loadSections()]);
   return (
     <html lang="es" className={`${grotesk.variable} ${fraunces.variable} h-full`}>
       <body className="min-h-full bg-background text-foreground antialiased">
-        <SiteChrome nav={nav} settings={settings}>
+        <SiteChrome nav={nav} settings={settings} sections={sections}>
           {children}
         </SiteChrome>
       </body>

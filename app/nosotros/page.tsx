@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact-form";
 import { assets } from "@/lib/catalog";
-import { loadProducts } from "@/lib/public-content";
+import { loadProducts, requireSection } from "@/lib/public-content";
 
 export const metadata: Metadata = { title: "Nosotros" };
 
@@ -10,6 +10,7 @@ export default async function NosotrosPage({
 }: {
   searchParams: Promise<{ interes?: string; color?: string }>;
 }) {
+  await requireSection("nosotros");
   const [{ interes, color }, products] = await Promise.all([searchParams, loadProducts()]);
 
   return (

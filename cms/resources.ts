@@ -1,4 +1,6 @@
 import { collectionModules, site } from "@/cms/config";
+import { assets } from "@/lib/catalog";
+import { SITE_SECTIONS } from "@/lib/sections";
 import type { Role } from "@/cms/text";
 
 export type Option = { value: string; label: string };
@@ -20,7 +22,7 @@ export type Field =
   | (FieldBase & { type: "select"; options: Option[] })
   | (FieldBase & { type: "status" })
   | (FieldBase & { type: "datetime" })
-  | (FieldBase & { type: "media" })
+  | (FieldBase & { type: "media"; kind?: "image" | "video"; fallback?: string })
   | (FieldBase & { type: "colors" });
 
 export type Column = { key: string; label: string };
@@ -144,7 +146,7 @@ function builtInResources(): Resource[] {
       key: "inicio",
       title: "Inicio",
       singular: "inicio",
-      description: "Filosofía de la portada. El video de inicio y el mosaico de soluciones se quedan en el diseño.",
+      description: "Filosofía y video de la portada. El mosaico de soluciones se queda en el diseño.",
       group: "content",
       writeRole: "editor",
       singleton: true,
@@ -165,8 +167,36 @@ function builtInResources(): Resource[] {
           ...COVER_FIELD,
           help: "Imagen junto al texto. Si la dejas vacía, se conserva la foto actual.",
         },
+        {
+          name: "hero_video",
+          label: "Video de inicio",
+          type: "media",
+          kind: "video",
+          fallback: assets.hero,
+          wide: true,
+          help: "MP4 o WebM, hasta 20 MB. Si lo quitas, el sitio vuelve al video original.",
+        },
         ...SEO_FIELDS,
       ],
+      columns: [],
+    },
+    {
+      key: "secciones",
+      title: "Secciones",
+      singular: "secciones",
+      description: "Cada interruptor muestra u oculta esa sección en el menú y en el sitio. Apagada, su página deja de estar disponible.",
+      group: "content",
+      writeRole: "editor",
+      singleton: true,
+      pageKey: "sections",
+      fields: SITE_SECTIONS.map((section) => ({
+        name: section.key,
+        label: section.label,
+        type: "boolean" as const,
+        defaultOn: true,
+        wide: true,
+        help: section.href,
+      })),
       columns: [],
     },
     {
@@ -234,7 +264,7 @@ function builtInResources(): Resource[] {
       resources.push(
         collectionResource(
           module,
-          "Fichas del catálogo. Los colores marcados son los que se ofrecen. Si el producto tiene modelo, la vista previa usa el mismo visor del sitio.",
+          "Fichas del catálogo. Los colores marcados son los que se ofrecen. La vista previa muestra el modelo 3D cuando existe y, si no, la foto del catálogo.",
           [
             {
               name: "category",

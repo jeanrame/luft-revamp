@@ -33,7 +33,17 @@ const fallbackShow = {
   related: true,
 };
 
-export function ProductDetail({ product, related, colors }: { product: Product; related: Product[]; colors: Swatch[] }) {
+export function ProductDetail({
+  product,
+  related,
+  colors,
+  showConfigurator = true,
+}: {
+  product: Product;
+  related: Product[];
+  colors: Swatch[];
+  showConfigurator?: boolean;
+}) {
   const palette = useMemo(() => paletteFor(colors, product.disabledColors), [colors, product]);
   const [colorIndex, setColorIndex] = useState(0);
   const [cut, setCut] = useState<"simple" | "wave" | "zigzag">("simple");
@@ -310,12 +320,14 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
                 Solicitar cotización
                 <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
               </Link>
+              {showConfigurator ? (
               <Link
                 href="/configurador"
                 className="block w-full border border-border py-3.5 text-center text-sm transition-colors hover:border-foreground"
               >
                 Configura el producto
               </Link>
+              ) : null}
             </div>
           </div>
 

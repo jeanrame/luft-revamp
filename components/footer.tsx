@@ -1,12 +1,9 @@
 import Link from "next/link";
 import { assets } from "@/lib/catalog";
 import type { SiteSettings } from "@/components/site-chrome";
+import { SITE_SECTIONS, type SiteSections } from "@/lib/sections";
 
-const links = [
-  { href: "/productos", label: "Productos" },
-  { href: "/proyectos", label: "Proyectos" },
-  { href: "/nosotros", label: "Nosotros" },
-];
+const footerKeys = new Set(["productos", "proyectos", "nosotros"]);
 
 const legal = [
   { href: "/privacidad", label: "Privacidad" },
@@ -14,7 +11,8 @@ const legal = [
   { href: "/cookies", label: "Cookies" },
 ];
 
-export function Footer({ settings }: { settings: SiteSettings }) {
+export function Footer({ settings, sections }: { settings: SiteSettings; sections: SiteSections }) {
+  const links = SITE_SECTIONS.filter((section) => footerKeys.has(section.key) && sections[section.key]);
   return (
     <footer className="bg-foreground text-white">
       <div className="mx-auto max-w-[1800px] px-10 py-16 lg:px-20">

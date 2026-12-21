@@ -110,7 +110,15 @@ export function EditorForm({
     if (field.type === "media") {
       return (
         <div key={field.name} className={wide}>
-          <MediaField name={field.name} label={field.label} help={field.help} initial={mediaValue(data[field.name])} disabled={!canEdit} />
+          <MediaField
+            name={field.name}
+            label={field.label}
+            help={field.help}
+            initial={mediaValue(data[field.name])}
+            disabled={!canEdit}
+            kind={"kind" in field ? field.kind : undefined}
+            fallback={"fallback" in field ? field.fallback : undefined}
+          />
         </div>
       );
     }

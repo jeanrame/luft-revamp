@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { assets } from "@/lib/catalog";
+import { requireSection } from "@/lib/public-content";
 
 export const metadata: Metadata = { title: "Sustentabilidad y Manufactura" };
 
@@ -34,7 +35,8 @@ const certifications = [
   "OEKO TEX Standard 100 — Class IV",
 ];
 
-export default function SustentabilidadPage() {
+export default async function SustentabilidadPage() {
+  await requireSection("sustentabilidad");
   return (
     <main className="min-h-screen pt-16">
       <div className="mx-auto max-w-[1800px] px-10 py-16 lg:px-20">

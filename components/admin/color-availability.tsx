@@ -4,14 +4,22 @@ import dynamic from "next/dynamic";
 import { useRef, useState, useTransition } from "react";
 import { addPaletteColor, removePaletteColor } from "@/app/admin/content-actions";
 import { Button, Input, Notice, Select } from "@/components/admin/ui";
-import { colorCategories, type ColorCategory, type Swatch } from "@/lib/catalog";
+import { colorCategories, getProduct, type ColorCategory, type Swatch } from "@/lib/catalog";
 
 const BaffleSlimView = dynamic(
   () => import("@/components/baffle-slim-view").then((mod) => mod.BaffleSlimView),
   { ssr: false },
 );
 
-const MODELS = new Set(["baffle-slim"]);
+const ModucloudSquareView = dynamic(
+  () => import("@/components/moducloud-square-view").then((mod) => mod.ModucloudSquareView),
+  { ssr: false },
+);
+
+const MODEL_NOTE: Record<string, string> = {
+  "baffle-slim": "Vista previa del sitio. Modelo 3D del Baffle Slim.",
+  "moducloud-square": "Vista previa del sitio. Modelo 3D de Moducloud Square.",
+};
 
 function initialSelection(palette: Swatch[], disabled: unknown) {
   const blocked = new Set(
@@ -48,8 +56,9 @@ export function ColorAvailability({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
-  const hasModel = MODELS.has(slug);
   const previewColor = palette.find((color) => color.label === preview && enabled.has(color.label));
+  const productImage = getProduct(slug)?.imgSrc ?? "";
+  const modelNote = MODEL_NOTE[slug] ?? "Este producto todavía no tiene modelo 3D. Se muestra la foto del catálogo.";
 
   function toggle(nextLabel: string) {
     const turningOff = enabled.has(nextLabel);
@@ -121,7 +130,7 @@ export function ColorAvailability({
     <fieldset className="md:col-span-2">
       <legend className="text-sm font-medium text-zinc-800">{label}</legend>
       {help ? <p className="mt-1 text-xs text-zinc-500">{help}</p> : null}
-      <div className={`mt-3 grid gap-4 ${hasModel ? "md:grid-cols-[1fr_280px]" : ""}`}>
+      <div className="mt-3 grid gap-4 md:grid-cols-[1fr_280px]">
         <div>
           <div className="space-y-4">
             {colorCategories.map((group) => {
@@ -240,20 +249,22 @@ export function ColorAvailability({
             </div>
           ) : null}
         </div>
-        {hasModel ? (
-          <div>
-            <div className="relative aspect-square overflow-hidden bg-[#ede9e3]">
-              {previewColor ? (
-                <BaffleSlimView swatch={previewColor.swatch} label={previewColor.label} />
-              ) : (
-                <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-xs text-zinc-500">
-                  Marca un color para ver el modelo.
-                </p>
-              )}
-            </div>
-            <p className="mt-2 text-[11px] text-zinc-500">Vista previa del sitio. El modelo de este producto es el Baffle Slim.</p>
+        <div>
+          <div className="relative aspect-square overflow-hidden bg-[#ede9e3]">
+            {slug === "baffle-slim" && previewColor ? (
+              <BaffleSlimView swatch={previewColor.swatch} label={previewColor.label} />
+            ) : slug === "moducloud-square" && previewColor ? (
+              <ModucloudSquareView swatch={previewColor.swatch} label={previewColor.label} kind="BO" size="120" />
+            ) : productImage ? (
+              <img src={productImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            ) : (
+              <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-xs text-zinc-500">
+                Marca un color para ver el modelo.
+              </p>
+            )}
           </div>
-        ) : null}
+          <p className="mt-2 text-[11px] text-zinc-500">{modelNote}</p>
+        </div>
       </div>
     </fieldset>
   );
