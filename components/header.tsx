@@ -352,7 +352,7 @@ function PreviewPane({
             <p className="mb-2 text-[9px] tracking-[0.25em] uppercase opacity-60">
               {preview.label}
             </p>
-            <h3 className="mb-3 text-4xl leading-none font-bold">
+            <h3 className="font-display mb-3 text-4xl leading-none font-light">
               <SplitName name={preview.name} />
             </h3>
             <p className="line-clamp-2 max-w-sm text-sm leading-relaxed opacity-90">

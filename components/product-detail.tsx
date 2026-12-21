@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SplitName } from "@/components/split-name";
 import { baffleSlimVariants, colorCategories, colorCategoryLabel, paletteFor, type Product, type Swatch } from "@/lib/catalog";
+import { resolveFicha, thicknessFor } from "@/lib/ficha";
 
 const BaffleSlimView = dynamic(
   () => import("@/components/baffle-slim-view").then((mod) => mod.BaffleSlimView),
@@ -40,6 +41,7 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
   const [density, setDensity] = useState<"soft" | "medium" | "high" | null>(null);
   const [squareSize, setSquareSize] = useState<"60" | "80" | "100" | "120">("120");
   const [squareKind, setSquareKind] = useState<"SL" | "BO">("BO");
+  const [circleKind, setCircleKind] = useState<"SL" | "BO">("SL");
   const color = palette[colorIndex];
 
   const displayName = useMemo(() => {
@@ -72,11 +74,6 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
   const image = resolveImage(product, show.colors && color ? color.label : "", cut, suspension);
   const showBaffleModel = product.id === "baffle-slim" && suspension === "simple" && Boolean(color);
   const showSquareModel = product.id === "moducloud-square" && Boolean(color);
-  const specs = product.specsTable ?? [
-    { label: "NRC", value: "0.55 – 0.60" },
-    { label: "Material", value: "Fibra de poliéster" },
-    { label: "Espesor", value: "12 mm" },
-  ];
   const highlights = product.highlights ?? [
     { label: "NRC", value: "0.55–0.60" },
     { label: "SCS", value: "V7-0" },
@@ -96,9 +93,35 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
   const quote = `/nosotros?${quoteParams.toString()}#contacto`;
   const showDescription = show.description && Boolean(details);
   const showBenefits = show.benefits && Boolean(product.benefits?.length);
-  const showSpecs = show.specs && specs.length > 0;
   const showDesigns = show.designs && Boolean(product.designs?.length);
   const showCertifications = show.certifications && Boolean(product.certifications?.length);
+  const cloudKind = product.id === "moducloud-square" ? squareKind : product.id === "moducloud-circle" ? circleKind : null;
+  const formatLabel =
+    cloudKind === "SL"
+      ? "Slim"
+      : cloudKind === "BO"
+        ? "Box"
+        : product.id === "baffle-slim" || product.id === "baffle-wave"
+          ? "Slim"
+          : product.id === "baffle-box"
+            ? "Box"
+            : null;
+  const doc = resolveFicha(product.id, {
+    cut,
+    suspension,
+    density: density ?? undefined,
+    kind: cloudKind ?? undefined,
+  });
+  const dimensions =
+    product.id === "moducloud-square"
+      ? squareKind === "BO"
+        ? ["60 x 60 x 6 cm", "80 x 80 x 6 cm", "100 x 100 x 6 cm", "120 x 120 x 6 cm"]
+        : ["60 x 60 cm", "80 x 80 cm", "100 x 100 cm", "120 x 120 cm"]
+      : doc?.dimensions?.length
+        ? doc.dimensions
+        : (product.dimensions ?? []);
+  const thickness = color ? thicknessFor(color.label) : null;
+  const specifications = highlights.filter((item) => ["nrc", "scs", "fuego"].includes(item.label.trim().toLowerCase()));
 
   return (
     <main className="min-h-screen bg-background pt-16">
@@ -124,23 +147,115 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
                   {product.productType}
                 </span>
               )}
-              <h1 className="mb-4 text-5xl leading-none font-bold">
+              <h1 className="font-display text-5xl leading-none font-light">
                 <SplitName name={displayName} />
               </h1>
-              <p className="text-sm leading-relaxed text-muted">{details}</p>
             </div>
 
-            {show.highlights && highlights.length > 0 && (
-              <div
-                className="grid border border-border"
-                style={{ gridTemplateColumns: `repeat(${Math.min(highlights.length, 3)}, minmax(0, 1fr))` }}
-              >
-                {highlights.map((item) => (
-                  <div key={item.label} className="border-r border-border px-4 py-4 text-center last:border-r-0">
-                    <p className="font-display text-xl font-bold">{item.value}</p>
-                    <p className="mt-1 text-[9px] tracking-widest text-muted uppercase">{item.label}</p>
+            {showDescription && (
+              <div>
+                <p className="mb-3 text-[9px] tracking-[0.25em] text-muted uppercase">Descripción</p>
+                <p className="text-sm leading-relaxed text-muted">{details}</p>
+                {densityNote && <p className="mt-3 text-sm leading-relaxed text-muted">{densityNote}</p>}
+              </div>
+            )}
+
+            {cloudKind && (
+              <OptionGroup
+                label="Slim o Box"
+                options={[
+                  ["SL", "Slim"],
+                  ["BO", "Box"],
+                ]}
+                value={cloudKind}
+                onChange={(value) => {
+                  if (product.id === "moducloud-square") setSquareKind(value as typeof squareKind);
+                  else setCircleKind(value as typeof circleKind);
+                }}
+              />
+            )}
+            {!cloudKind && formatLabel && (
+              <div>
+                <p className="mb-3 text-[9px] tracking-[0.25em] text-muted uppercase">Slim o Box</p>
+                <p className="text-sm text-muted">{formatLabel}</p>
+              </div>
+            )}
+
+            {product.id === "baffle-slim" && (
+              <OptionGroup
+                label="Tipo de corte"
+                options={[
+                  ["simple", "Simple"],
+                  ["wave", "Wave"],
+                  ["zigzag", "Zigzag"],
+                ]}
+                value={cut}
+                onChange={(value) => setCut(value as typeof cut)}
+              />
+            )}
+            {(product.id === "baffle-slim" || product.id === "baffle-box") && (
+              <OptionGroup
+                label="Suspensión"
+                options={[
+                  ["simple", "Simple"],
+                  ["rack", "Rack"],
+                ]}
+                value={suspension}
+                onChange={(value) => setSuspension(value as typeof suspension)}
+              />
+            )}
+            {product.id === "wall-panel" && (
+              <div>
+                <p className="mb-3 text-[9px] tracking-[0.25em] text-muted uppercase">
+                  Densidad
+                  {density
+                    ? ` — ${density === "soft" ? "Soft" : density === "medium" ? "Medium" : "High"} Density`
+                    : ""}
+                </p>
+                <OptionGroup
+                  options={[
+                    ["soft", "Soft Density"],
+                    ["medium", "Medium Density"],
+                    ["high", "High Density"],
+                  ]}
+                  value={density ?? ""}
+                  onChange={(value) => setDensity(value as typeof density)}
+                />
+              </div>
+            )}
+
+            {dimensions.length > 0 && (
+              <div>
+                <p className="mb-3 text-[9px] tracking-[0.25em] text-muted uppercase">Dimensiones</p>
+                {product.id === "moducloud-square" && (
+                  <div className="mb-3">
+                    <OptionGroup
+                      options={[
+                        ["60", "60 × 60"],
+                        ["80", "80 × 80"],
+                        ["100", "100 × 100"],
+                        ["120", "120 × 120"],
+                      ]}
+                      value={squareSize}
+                      onChange={(value) => setSquareSize(value as typeof squareSize)}
+                    />
                   </div>
-                ))}
+                )}
+                <ul className="space-y-1.5">
+                  {dimensions.map((item) => (
+                    <li key={item} className="flex items-center gap-2 text-sm text-muted">
+                      <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-foreground" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {thickness && (
+              <div>
+                <p className="mb-3 text-[9px] tracking-[0.25em] text-muted uppercase">Espesor</p>
+                <p className="text-sm text-muted">{thickness}</p>
               </div>
             )}
 
@@ -187,89 +302,6 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
             </div>
             )}
 
-            {product.id === "baffle-slim" && (
-              <OptionGroup
-                label="Tipo de corte"
-                options={[
-                  ["simple", "Simple"],
-                  ["wave", "Wave"],
-                  ["zigzag", "Zigzag"],
-                ]}
-                value={cut}
-                onChange={(value) => setCut(value as typeof cut)}
-              />
-            )}
-            {(product.id === "baffle-slim" || product.id === "baffle-box") && (
-              <OptionGroup
-                label="Suspensión"
-                options={[
-                  ["simple", "Simple"],
-                  ["rack", "Rack"],
-                ]}
-                value={suspension}
-                onChange={(value) => setSuspension(value as typeof suspension)}
-              />
-            )}
-            {product.id === "moducloud-square" && (
-              <>
-                <OptionGroup
-                  label="Medida"
-                  options={[
-                    ["60", "60 × 60"],
-                    ["80", "80 × 80"],
-                    ["100", "100 × 100"],
-                    ["120", "120 × 120"],
-                  ]}
-                  value={squareSize}
-                  onChange={(value) => setSquareSize(value as typeof squareSize)}
-                />
-                <OptionGroup
-                  label="Modelo"
-                  options={[
-                    ["BO", "BO · 6 cm"],
-                    ["SL", "SL · 1.2 cm"],
-                  ]}
-                  value={squareKind}
-                  onChange={(value) => setSquareKind(value as typeof squareKind)}
-                />
-              </>
-            )}
-            {product.id === "macrocell-grid" && (
-              <div>
-                <p className="mb-3 text-[9px] tracking-[0.25em] text-muted uppercase">
-                  Disponible en las siguientes medidas estándar
-                </p>
-                <ul className="space-y-1.5">
-                  {["10×10 cm", "20×20 cm", "30×30 cm", "60×60 cm"].map((size) => (
-                    <li key={size} className="flex items-center gap-2 text-sm text-muted">
-                      <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-foreground" />
-                      {size}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {product.id === "wall-panel" && (
-              <div>
-                <p className="mb-3 text-[9px] tracking-[0.25em] text-muted uppercase">
-                  Densidad
-                  {density
-                    ? ` — ${density === "soft" ? "Soft" : density === "medium" ? "Medium" : "High"} Density`
-                    : ""}
-                </p>
-                <OptionGroup
-                  options={[
-                    ["soft", "Soft Density"],
-                    ["medium", "Medium Density"],
-                    ["high", "High Density"],
-                  ]}
-                  value={density ?? ""}
-                  onChange={(value) => setDensity(value as typeof density)}
-                />
-                {densityNote && <p className="mt-3 text-xs leading-relaxed text-muted">{densityNote}</p>}
-              </div>
-            )}
-
             <div className="space-y-3 pt-2">
               <Link
                 href={quote}
@@ -305,57 +337,47 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
         </div>
       </section>
 
-      {(showDescription || showBenefits) && (
+      {show.highlights && specifications.length > 0 && (
       <section className="border-t border-border">
-        <div className={`mx-auto grid max-w-[1800px] gap-16 px-10 py-20 lg:px-20 ${showDescription && showBenefits ? "lg:grid-cols-2" : ""}`}>
-          {showDescription && (
-            <div>
-              <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">Descripción</p>
-              <p className="text-sm leading-relaxed text-muted">{details}</p>
-              {densityNote && <p className="mt-3 text-sm leading-relaxed text-muted">{densityNote}</p>}
-            </div>
-          )}
-          {showBenefits && (
-            <div>
-              <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">Beneficios</p>
-              <div className="space-y-4">
-                {product.benefits?.map((benefit) => (
-                  <div key={benefit} className="flex items-center gap-3">
-                    <div className="h-1.5 w-1.5 shrink-0 rounded-full bg-foreground" />
-                    <p className="text-sm text-muted">{benefit}</p>
-                  </div>
-                ))}
+        <div className="mx-auto max-w-[1800px] px-10 py-20 lg:px-20">
+          <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">Especificaciones</p>
+          <h2 className="font-display mb-10 text-3xl font-light">NRC, SCS, Fuego</h2>
+          <div
+            className="grid border border-border"
+            style={{ gridTemplateColumns: `repeat(${Math.min(specifications.length, 3)}, minmax(0, 1fr))` }}
+          >
+            {specifications.map((item) => (
+              <div key={item.label} className="border-r border-border px-4 py-6 text-center last:border-r-0">
+                <p className="font-display text-2xl font-light">{item.value}</p>
+                <p className="mt-1 text-[9px] tracking-widest text-muted uppercase">{item.label}</p>
               </div>
-            </div>
-          )}
+            ))}
+          </div>
         </div>
       </section>
       )}
 
-      {(showSpecs || showDesigns || showCertifications) && (
+      {showBenefits && (
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-[1800px] px-10 py-20 lg:px-20">
+          <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">Beneficios</p>
+          <div className="space-y-4">
+            {product.benefits?.map((benefit) => (
+              <div key={benefit} className="flex items-center gap-3">
+                <div className="h-1.5 w-1.5 shrink-0 rounded-full bg-foreground" />
+                <p className="text-sm text-muted">{benefit}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      )}
+
+      {(showDesigns || showCertifications) && (
       <section className="border-t border-border bg-secondary/40">
         <div className="mx-auto max-w-[1800px] px-10 py-20 lg:px-20">
-          {showSpecs && (
-            <>
-              <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">
-                Especificaciones técnicas
-              </p>
-              <h2 className="font-display mb-10 text-3xl font-bold">Datos técnicos</h2>
-              <div className="grid border border-border lg:grid-cols-2">
-                {specs.map((spec) => (
-                  <div
-                    key={spec.label}
-                    className="flex items-center justify-between border-r border-b border-border px-6 py-4"
-                  >
-                    <span className="text-xs text-muted">{spec.label}</span>
-                    <span className="text-sm font-medium">{spec.value}</span>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
           {showDesigns && (
-            <div className={showSpecs ? "mt-12" : ""}>
+            <div>
               <p className="mb-6 text-[9px] tracking-[0.3em] text-muted uppercase">
                 Diseños disponibles
               </p>
@@ -369,7 +391,7 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
             </div>
           )}
           {showCertifications && (
-            <div className={showSpecs || showDesigns ? "mt-12" : ""}>
+            <div className={showDesigns ? "mt-12" : ""}>
               <p className="mb-6 text-[9px] tracking-[0.3em] text-muted uppercase">Certificaciones</p>
               <div className="flex flex-wrap gap-3">
                 {product.certifications?.map((item) => (
@@ -387,19 +409,51 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
       {show.downloads && downloads.length > 0 && (
       <section className="mx-auto max-w-[1800px] border-t border-border px-10 py-20 lg:px-20">
         <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">Recursos</p>
-        <h2 className="font-display mb-10 text-3xl font-bold">Descargas</h2>
+        <h2 className="font-display mb-10 text-3xl font-light">Descargas</h2>
         <div className="grid grid-cols-1 gap-[15px] sm:grid-cols-2 lg:grid-cols-3">
-          {downloads.map((item) => (
-            <div
-              key={item.id}
-              className="flex items-center gap-4 border border-border bg-background p-5 text-left"
-            >
+          {downloads.map((item) => {
+            const sheetHref =
+              item.id === "sheet" && color
+                ? product.id === "moducloud-square"
+                  ? `/ficha/moducloud-square?color=${encodeURIComponent(color.label)}&size=${squareSize}&kind=${squareKind}`
+                  : product.id === "baffle-slim"
+                    ? `/ficha/baffle-slim?color=${encodeURIComponent(color.label)}&cut=${cut}&suspension=${suspension}`
+                    : product.id === "moducloud-circle"
+                      ? `/ficha/moducloud-circle?color=${encodeURIComponent(color.label)}&kind=${circleKind}`
+                      : product.id === "wall-panel" && density
+                      ? `/ficha/wall-panel?color=${encodeURIComponent(color.label)}&density=${density}`
+                      : `/ficha/${product.id}?color=${encodeURIComponent(color.label)}`
+                : null;
+            const body = (
               <div>
                 <p className="text-sm font-medium">{item.label}</p>
-                {item.sub ? <p className="mt-0.5 text-xs text-muted">{item.sub}</p> : null}
+                {sheetHref ? (
+                  <p className="mt-0.5 text-xs text-muted">Prueba generada con el color elegido</p>
+                ) : item.sub ? (
+                  <p className="mt-0.5 text-xs text-muted">{item.sub}</p>
+                ) : null}
               </div>
-            </div>
-          ))}
+            );
+            if (sheetHref) {
+              return (
+                <Link
+                  key={item.id}
+                  href={sheetHref}
+                  className="flex items-center gap-4 border border-border bg-background p-5 text-left transition-colors hover:border-foreground"
+                >
+                  {body}
+                </Link>
+              );
+            }
+            return (
+              <div
+                key={item.id}
+                className="flex items-center gap-4 border border-border bg-background p-5 text-left"
+              >
+                {body}
+              </div>
+            );
+          })}
         </div>
       </section>
       )}
@@ -409,7 +463,7 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
         <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">
           También te puede interesar
         </p>
-        <h2 className="font-display mb-10 text-3xl font-bold">Productos relacionados</h2>
+        <h2 className="font-display mb-10 text-3xl font-light">Productos relacionados</h2>
         <div className="grid grid-cols-1 gap-[15px] sm:grid-cols-3">
           {related.map((item) => (
             <Link key={item.id} href={`/producto/${item.id}`} className="group">
@@ -421,7 +475,7 @@ export function ProductDetail({ product, related, colors }: { product: Product; 
                 />
               </div>
               <div className="pt-4">
-                <h3 className="mb-1 text-lg font-bold">
+                <h3 className="font-display mb-1 text-lg font-light">
                   <SplitName name={item.name} />
                 </h3>
                 <p className="line-clamp-2 text-sm text-muted">{item.desc}</p>

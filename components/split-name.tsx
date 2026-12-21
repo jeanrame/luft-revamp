@@ -18,7 +18,7 @@ export function SplitName({
   return (
     <span className={className}>
       <span className="font-body font-light opacity-60">({first})</span>
-      <span className="font-display ml-2 font-normal">{rest.join(" ")}</span>
+      <span className="font-display ml-2 font-light">{rest.join(" ")}</span>
     </span>
   );
 }

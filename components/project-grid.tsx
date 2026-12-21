@@ -19,7 +19,7 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
   return (
     <div className="mx-auto max-w-[1800px] px-10 py-16 lg:px-20">
       <p className="mb-3 text-[9px] tracking-[0.3em] text-muted uppercase">(Portafolio)</p>
-      <h1 className="font-display mb-10 text-5xl font-bold lg:text-7xl">Proyectos</h1>
+      <h1 className="font-display mb-10 text-5xl font-light lg:text-7xl">Proyectos</h1>
       <div className="mb-10 flex border-b border-border">
         {filters.map((item) => (
           <button
@@ -65,7 +65,7 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
                 <p className="mb-1 text-[8px] tracking-[0.2em] uppercase opacity-55">
                   {project.location}
                 </p>
-                <h3 className="font-display text-2xl font-bold">{project.name}</h3>
+                <h3 className="font-display text-2xl font-light">{project.name}</h3>
                 <p className="mt-1 text-xs opacity-60">{project.soluciones}</p>
               </div>
               <ArrowRight

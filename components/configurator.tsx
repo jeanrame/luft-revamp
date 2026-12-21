@@ -25,7 +25,7 @@ export function Configurator({
   return (
     <div className="mx-auto max-w-[1800px] px-10 py-16 lg:px-20">
       <p className="mb-3 text-[9px] tracking-[0.3em] text-muted uppercase">Herramienta</p>
-      <h1 className="font-display text-5xl font-bold lg:text-7xl">Configurador</h1>
+      <h1 className="font-display text-5xl font-light lg:text-7xl">Configurador</h1>
       <p className="mt-4 max-w-xl text-muted">Personaliza tu solución acústica.</p>
       <p className="mb-10 text-sm text-muted">
         Selecciona producto, acabado y color para obtener una cotización.
@@ -62,7 +62,7 @@ export function Configurator({
             </div>
             <div className="px-4 py-3">
               <p className="mb-0.5 text-xs text-muted">{product.categoryLabel}</p>
-              <p className="font-display text-sm leading-tight font-bold">{product.name}</p>
+              <p className="font-display text-sm leading-tight font-light">{product.name}</p>
             </div>
           </Link>
         ))}

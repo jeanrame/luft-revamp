@@ -24,7 +24,7 @@ export function ContactForm({
   if (state?.ok) {
     return (
       <div className="border border-border p-10 text-center">
-        <p className="font-display mb-3 text-2xl font-bold">¡Gracias!</p>
+        <p className="font-display mb-3 text-2xl font-light">¡Gracias!</p>
         <p className="text-sm text-muted">
           Recibimos tu mensaje. Un especialista Luft te contactará pronto.
         </p>

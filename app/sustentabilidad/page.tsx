@@ -40,7 +40,7 @@ export default function SustentabilidadPage() {
       <div className="mx-auto max-w-[1800px] px-10 py-16 lg:px-20">
         <div className="mb-16">
           <p className="mb-3 text-[9px] tracking-[0.3em] text-muted uppercase">Proceso</p>
-          <h1 className="font-display mb-7 text-5xl font-bold lg:text-7xl">Nuestro material</h1>
+          <h1 className="font-display mb-7 text-5xl font-light lg:text-7xl">Nuestro material</h1>
           <p className="max-w-2xl text-lg leading-relaxed text-muted">
             Cada placa Luft está conformada por 50% PET reciclado y 50% fibra de poliéster. Por
             cada placa fabricada se reciclan aproximadamente 225 botellas de plástico,
@@ -50,7 +50,7 @@ export default function SustentabilidadPage() {
         </div>
         <div className="mb-24 grid items-start gap-16 lg:grid-cols-2">
           <div>
-            <h2 className="font-display mb-6 text-3xl leading-tight font-bold">
+            <h2 className="font-display mb-6 text-3xl leading-tight font-light">
               Tecnología CNC de precisión milimétrica
             </h2>
             <p className="mb-10 text-base leading-relaxed text-muted">
@@ -65,7 +65,7 @@ export default function SustentabilidadPage() {
                 ["±0.1mm", "Tolerancia CNC"],
               ].map(([value, label]) => (
                 <div key={label} className="border-l-2 border-foreground pl-4">
-                  <p className="font-display text-2xl font-bold">{value}</p>
+                  <p className="font-display text-2xl font-light">{value}</p>
                   <p className="mt-0.5 text-xs text-muted">{label}</p>
                 </div>
               ))}
@@ -83,13 +83,13 @@ export default function SustentabilidadPage() {
           </div>
         </div>
         <div className="mb-24 border-t border-border pt-16">
-          <h2 className="font-display mb-2 text-3xl font-bold">Del PET al panel acústico</h2>
+          <h2 className="font-display mb-2 text-3xl font-light">Del PET al panel acústico</h2>
           <p className="mb-12 text-sm font-light text-muted">Pasos para la fabricación de las placas</p>
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((item) => (
               <div key={item.step} className="border-t-2 border-foreground pt-5">
-                <p className="font-display mb-4 text-5xl font-bold text-muted/40">{item.step}</p>
-                <h3 className="font-display mb-3 text-lg font-bold">{item.title}</h3>
+                <p className="font-display mb-4 text-5xl font-light text-muted/40">{item.step}</p>
+                <h3 className="font-display mb-3 text-lg font-light">{item.title}</h3>
                 <p className="text-sm leading-relaxed text-muted">{item.desc}</p>
               </div>
             ))}
@@ -99,7 +99,7 @@ export default function SustentabilidadPage() {
           <p className="mb-5 text-[9px] tracking-[0.35em] text-muted uppercase">
             (Certificaciones del material)
           </p>
-          <h2 className="font-display mb-12 text-3xl font-bold">Estándares certificados</h2>
+          <h2 className="font-display mb-12 text-3xl font-light">Estándares certificados</h2>
           <div className="grid grid-cols-1 gap-[15px] sm:grid-cols-3 lg:grid-cols-5">
             {certifications.map((label) => (
               <div key={label} className="flex flex-col items-center justify-between gap-6 border border-border p-6">

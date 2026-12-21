@@ -426,7 +426,7 @@ export const ceilingProducts: Product[] = [
       "1.00 m × 1.00 m",
       "1.20 m × 1.20 m"
     ],
-    "peralte": "4 cm",
+    "peralte": "BO: 6 cm · SL: plano, 12 mm",
     "certifications": [
       "SCS Recycled Content Standard V7-0",
       "Fire Test EN13501-1 — Class B, s1, d0",

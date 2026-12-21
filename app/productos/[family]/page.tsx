@@ -49,7 +49,7 @@ export default async function FamilyPage({ params }: { params: Promise<Params> }
         <p className="mb-3 text-[9px] tracking-[0.3em] text-muted uppercase">
           Ceilings — Colección
         </p>
-        <h1 className="font-display mb-4 text-5xl font-bold lg:text-6xl">
+        <h1 className="font-display mb-4 text-5xl font-light lg:text-6xl">
           <SplitName name={family.name} />
         </h1>
         <p className="mb-12 max-w-xl text-sm leading-relaxed text-muted">{family.desc}</p>
@@ -63,7 +63,7 @@ export default async function FamilyPage({ params }: { params: Promise<Params> }
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
-              <h2 className="mt-4 text-xl font-bold">
+              <h2 className="font-display mt-4 text-xl font-light">
                 <SplitName name={product.name} />
               </h2>
               <p className="mt-1 text-sm text-muted">{product.desc}</p>

@@ -28,6 +28,8 @@ body {
 
 .font-display {
   font-family: var(--font-fraunces), Fraunces, serif;
+  font-weight: 300;
+  font-synthesis: none;
 }
 
 .font-body {

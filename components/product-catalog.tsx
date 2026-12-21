@@ -19,7 +19,7 @@ export function ProductCatalog({ ceiling, wall }: { ceiling: Family[]; wall: Fam
     <div className="mx-auto max-w-[1800px] px-10 py-16 lg:px-20">
       <div className="mb-12">
         <p className="mb-3 text-[9px] tracking-[0.3em] text-muted uppercase">Catálogo</p>
-        <h1 className="font-display text-5xl font-bold lg:text-7xl">Productos</h1>
+        <h1 className="font-display text-5xl font-light lg:text-7xl">Productos</h1>
       </div>
       <div className="mb-14 flex border-b border-border">
         {filters.map((item) => (
@@ -60,7 +60,7 @@ export function ProductCatalog({ ceiling, wall }: { ceiling: Family[]; wall: Fam
               </span>
             </div>
             <div className="pt-4 pb-5">
-              <h3 className="mb-1 text-xl font-bold">
+              <h3 className="font-display mb-1 text-xl font-light">
                 <span className="font-body font-light opacity-60">(Walls)</span>
               </h3>
               <p className="text-sm text-muted">
@@ -110,7 +110,7 @@ function FamilyCard({
         />
       </div>
       <div className="pt-4 pb-5">
-        <h3 className="mb-1 text-xl font-bold">
+        <h3 className="font-display mb-1 text-xl font-light">
           <SplitName name={family.name} />
         </h3>
         <p className="text-sm text-muted">{family.desc}</p>

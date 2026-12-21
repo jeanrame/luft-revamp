@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Fraunces, Space_Grotesk } from "next/font/google";
+import { Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import { SiteChrome } from "@/components/site-chrome";
 import { loadNav, loadSettings } from "@/lib/public-content";
 import "./globals.css";
@@ -10,10 +11,11 @@ const grotesk = Space_Grotesk({
   weight: ["300", "400", "500", "600", "700"],
 });
 
-const fraunces = Fraunces({
+const fraunces = localFont({
+  src: "./fonts/Fraunces_72pt_Soft-Light.ttf",
   variable: "--font-fraunces",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "900"],
+  weight: "300",
+  display: "swap",
 });
 
 export const instant = false;

@@ -30,13 +30,13 @@ export default async function HomePage() {
               <span className="font-body text-2xl font-light opacity-60 lg:text-[43px]">
                 (harmonizing)
               </span>
-              <span className="font-display ml-2 text-3xl font-medium lg:text-[43px]">spaces</span>
+              <span className="font-display ml-2 text-3xl font-light lg:text-[43px]">spaces</span>
             </span>
             <span className="mt-1 block">
               <span className="font-body text-2xl font-light opacity-60 lg:text-[43px]">
                 (elevating)
               </span>
-              <span className="font-display ml-2 text-3xl font-medium lg:text-[43px]">
+              <span className="font-display ml-2 text-3xl font-light lg:text-[43px]">
                 acoustics
               </span>
             </span>
@@ -64,7 +64,7 @@ export default async function HomePage() {
         <div className="grid items-stretch gap-16 lg:grid-cols-2">
           <div className="flex flex-col justify-center">
             <p className="mb-7 text-[9px] tracking-[0.35em] text-muted uppercase">{home.eyebrow}</p>
-            <h2 className="font-display mb-8 text-3xl leading-[1.15] font-bold lg:text-5xl xl:text-[3.5rem]">
+            <h2 className="font-display mb-8 text-3xl leading-[1.15] font-light lg:text-5xl xl:text-[3.5rem]">
               {home.title}
             </h2>
             <p className="text-base leading-relaxed text-muted">{home.body}</p>
@@ -81,7 +81,7 @@ export default async function HomePage() {
 
       <section className="mx-auto max-w-[1800px] px-10 pb-28 lg:px-20">
         <div className="mb-9 flex items-baseline justify-between">
-          <h2 className="font-display text-3xl font-bold lg:text-4xl">Nuestras Soluciones</h2>
+          <h2 className="font-display text-3xl font-light lg:text-4xl">Nuestras Soluciones</h2>
           <Link
             href="/productos"
             className="group flex items-center gap-2 text-sm text-muted transition-colors hover:text-foreground"
@@ -112,7 +112,7 @@ export default async function HomePage() {
                 <p className="mb-1 text-[8px] tracking-[0.2em] uppercase opacity-55">
                   {card.product.category === "ceiling" ? "Ceiling" : "Wall"}
                 </p>
-                <h3 className="text-xl font-bold">
+                <h3 className="font-display text-xl font-light">
                   <SplitName name={card.product.name} />
                 </h3>
               </div>
@@ -132,7 +132,7 @@ export default async function HomePage() {
             <div className="absolute right-0 bottom-0 left-0 h-32 bg-gradient-to-t from-black/25 to-transparent" />
             <div className="absolute bottom-8 left-8 text-white">
               <p className="mb-2 text-[8px] tracking-[0.2em] uppercase opacity-55">Wall</p>
-              <h3 className="text-3xl font-bold">
+              <h3 className="font-display text-3xl font-light">
                 <SplitName name={featured.product.name} />
               </h3>
             </div>
@@ -144,7 +144,7 @@ export default async function HomePage() {
         <div className="grid items-center gap-16 lg:grid-cols-2">
           <div>
             <p className="mb-5 text-[9px] tracking-[0.3em] text-muted uppercase">Manufactura</p>
-            <h2 className="font-display mb-7 text-4xl leading-[1.15] font-bold lg:text-5xl">
+            <h2 className="font-display mb-7 text-4xl leading-[1.15] font-light lg:text-5xl">
               Fabricación de precisión
             </h2>
             <p className="mb-9 text-base leading-relaxed text-muted">

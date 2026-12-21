@@ -8,6 +8,7 @@ import {
   DoubleSide,
   FrontSide,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   RepeatWrapping,
   SRGBColorSpace,
@@ -53,11 +54,9 @@ function feltMaterial(name: string, texture: Texture) {
 }
 
 function metalMaterial(name: string) {
-  return new MeshStandardMaterial({
+  return new MeshBasicMaterial({
     name,
-    color: "#1c1c1c",
-    roughness: 0.42,
-    metalness: 0.65,
+    color: "#c5c8cc",
     side: FrontSide,
   });
 }
@@ -104,11 +103,13 @@ export function ModucloudSquareView({
   label,
   kind,
   size,
+  capture = false,
 }: {
   swatch: string;
   label: string;
   kind: SquareKind;
   size: SquareSize;
+  capture?: boolean;
 }) {
   const file = FILES[kind][size];
   const span = Number(size) / 100;
@@ -120,7 +121,7 @@ export function ModucloudSquareView({
 
   return (
     <div className="absolute inset-0" role="img" aria-label={`Moducloud Square ${size} cm ${kind} en ${label}. Modelo 3D, arrastra para girar.`}>
-      <Canvas key={`${kind}-${size}`} camera={camera} dpr={[1, 1.5]} gl={{ antialias: true }}>
+      <Canvas key={`${kind}-${size}-${swatch}`} camera={camera} dpr={[1, 1.5]} gl={{ antialias: true, preserveDrawingBuffer: capture }}>
         <color attach="background" args={["#ede9e3"]} />
         <ambientLight intensity={0.95} />
         <directionalLight position={[2.2, 2.4, 1.6]} intensity={1.35} />

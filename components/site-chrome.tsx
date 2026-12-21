@@ -30,7 +30,7 @@ export function SiteChrome({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) return children;
+  if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/ficha/")) return children;
   return (
     <>
       <Header ceiling={nav.ceiling} wall={nav.wall} ready={nav.ready} />

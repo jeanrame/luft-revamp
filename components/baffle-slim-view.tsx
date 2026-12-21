@@ -187,11 +187,11 @@ function Hardware({ hangers, topAt }: { hangers: number[]; topAt: (x: number) =>
         <group key={x} position={[x, top, 0]}>
           <mesh position={[0, clip / 2, 0]}>
             <boxGeometry args={[0.01, clip, THICKNESS + 0.006]} />
-            <meshStandardMaterial color="#1c1c1c" roughness={0.4} metalness={0.65} />
+            <meshStandardMaterial color="#c5c8cc" roughness={0.32} metalness={0.42} />
           </mesh>
           <mesh position={[0, clip + cableLength / 2, 0]}>
-            <cylinderGeometry args={[0.0015, 0.0015, cableLength, 6]} />
-            <meshBasicMaterial color="#1a1a1a" />
+            <cylinderGeometry args={[0.0022, 0.0022, cableLength, 8]} />
+            <meshBasicMaterial color="#c5c8cc" />
           </mesh>
         </group>
         );

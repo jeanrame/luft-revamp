@@ -17,11 +17,11 @@ export default async function NosotrosPage({
       <div className="mx-auto max-w-[1800px] px-10 py-16 lg:px-20">
         <div className="mb-20">
           <p className="mb-3 text-[9px] tracking-[0.3em] text-muted uppercase">La empresa</p>
-          <h1 className="font-display text-5xl font-bold lg:text-7xl">Nosotros</h1>
+          <h1 className="font-display text-5xl font-light lg:text-7xl">Nosotros</h1>
         </div>
         <div className="mb-24 grid items-start gap-16 lg:grid-cols-2">
           <div>
-            <h2 className="font-display mb-9 text-4xl leading-[1.15] font-bold lg:text-5xl">
+            <h2 className="font-display mb-9 text-4xl leading-[1.15] font-light lg:text-5xl">
               En Luft, el sonido toma forma.
             </h2>
             <p className="mb-8 text-base leading-relaxed text-muted">
@@ -57,7 +57,7 @@ export default async function NosotrosPage({
         <div className="mx-auto grid max-w-[1800px] items-start gap-20 px-10 py-20 lg:grid-cols-[1fr_520px] lg:px-20">
           <div>
             <p className="mb-5 text-[9px] tracking-[0.35em] text-muted uppercase">(Contacto)</p>
-            <h2 className="font-display mb-6 text-4xl leading-[1.15] font-bold lg:text-5xl">
+            <h2 className="font-display mb-6 text-4xl leading-[1.15] font-light lg:text-5xl">
               Hablemos de tu proyecto.
             </h2>
             <p className="text-base leading-relaxed text-muted">

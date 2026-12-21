@@ -42,7 +42,7 @@ export default async function SolucionesPage() {
     <main className="min-h-screen pt-16">
       <section className="mx-auto max-w-[1800px] px-10 pt-20 pb-10 lg:px-20">
         <p className="mb-6 text-[9px] tracking-[0.35em] text-muted uppercase">Servicios</p>
-        <h1 className="font-display max-w-4xl text-5xl leading-[1.1] font-bold lg:text-7xl">
+        <h1 className="font-display max-w-4xl text-5xl leading-[1.1] font-light lg:text-7xl">
           Soluciones hechas para tu proyecto.
         </h1>
       </section>
@@ -63,7 +63,7 @@ export default async function SolucionesPage() {
           <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-black/60" />
           <div className="absolute top-12 left-12 text-white">
             <p className="mb-2 text-[9px] tracking-[0.3em] uppercase opacity-60">Proyecto real</p>
-            <h2 className="font-display text-3xl font-bold">Cada espacio, una solución única.</h2>
+            <h2 className="font-display text-3xl font-light">Cada espacio, una solución única.</h2>
           </div>
           <div className="absolute right-12 bottom-10 max-w-sm text-right text-white">
             <p className="mb-1 text-base leading-snug opacity-90">
@@ -86,16 +86,16 @@ export default async function SolucionesPage() {
         <p className="mb-5 text-[9px] tracking-[0.35em] text-muted uppercase">
           (Proceso de consultoría)
         </p>
-        <h2 className="font-display mb-14 text-3xl font-bold lg:text-4xl">
+        <h2 className="font-display mb-14 text-3xl font-light lg:text-4xl">
           Un servicio completo, de principio a fin.
         </h2>
         <div className="grid grid-cols-1 gap-[15px] lg:grid-cols-2">
           {steps.map((step, index) => (
             <div key={step.title} className="border border-border p-8 transition-colors hover:border-foreground">
-              <p className="font-display mb-5 text-[4.8rem] leading-none font-bold">
+              <p className="font-display mb-5 text-[4.8rem] leading-none font-light">
                 0{index + 1}
               </p>
-              <h3 className="font-display mb-3 text-xl font-bold">{step.title}</h3>
+              <h3 className="font-display mb-3 text-xl font-light">{step.title}</h3>
               <p className="text-sm leading-relaxed text-muted">{step.desc}</p>
             </div>
           ))}
@@ -105,7 +105,7 @@ export default async function SolucionesPage() {
         <div className="mb-10 flex items-baseline justify-between">
           <div>
             <p className="mb-4 text-[9px] tracking-[0.3em] text-muted uppercase">(Nuestro trabajo)</p>
-            <h2 className="font-display text-3xl font-bold lg:text-4xl">
+            <h2 className="font-display text-3xl font-light lg:text-4xl">
               Proyectos que hablan por sí solos.
             </h2>
           </div>
@@ -124,7 +124,7 @@ export default async function SolucionesPage() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
               <div className="absolute bottom-6 left-6 text-white">
                 <p className="mb-1 text-[9px] tracking-[0.2em] uppercase opacity-70">{tipo}</p>
-                <h3 className="font-display text-2xl font-bold">{project.name}</h3>
+                <h3 className="font-display text-2xl font-light">{project.name}</h3>
               </div>
             </Link>
           ))}
@@ -132,7 +132,7 @@ export default async function SolucionesPage() {
       </section>
       <section className="border-t border-border">
         <div className="mx-auto grid max-w-[1800px] items-center gap-10 px-10 py-20 lg:grid-cols-[1fr_420px] lg:px-20">
-          <h2 className="font-display text-5xl leading-[1.05] font-bold lg:text-6xl">
+          <h2 className="font-display text-5xl leading-[1.05] font-light lg:text-6xl">
             Trabaja con nosotros.
           </h2>
           <div className="space-y-4">

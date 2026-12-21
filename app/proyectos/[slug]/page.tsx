@@ -51,7 +51,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
         <div className="absolute bottom-10 left-10 text-white lg:left-20">
           <p className="mb-2 text-[9px] tracking-[0.3em] uppercase opacity-60">{project.location}</p>
-          <h1 className="font-display text-5xl leading-none font-bold lg:text-7xl">{project.name}</h1>
+          <h1 className="font-display text-5xl leading-none font-light lg:text-7xl">{project.name}</h1>
         </div>
       </div>
       <div className="mx-auto grid max-w-[1800px] gap-20 px-10 py-20 lg:grid-cols-[1fr_340px] lg:px-20">
@@ -87,7 +87,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
                   <p className="mb-0.5 text-[8px] tracking-[0.2em] uppercase opacity-60">
                     {item.location}
                   </p>
-                  <h3 className="font-display text-sm leading-tight font-bold">{item.name}</h3>
+                  <h3 className="font-display text-sm leading-tight font-light">{item.name}</h3>
                 </div>
               </div>
             </Link>
