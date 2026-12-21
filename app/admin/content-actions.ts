@@ -350,6 +350,27 @@ export async function setLeadStatus(formData: FormData) {
   redirect("/admin/leads?aviso=mensaje");
 }
 
+export async function deleteLead(formData: FormData) {
+  const session = await requireSession();
+  if (!site.modules.leads.enabled) redirect("/admin");
+  if (ROLE_RANK[session.role] < ROLE_RANK.editor) redirect("/admin/leads");
+  const id = String(formData.get("id") ?? "");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    redirect("/admin/leads?error=" + encodeURIComponent("Ese mensaje ya no existe."));
+  }
+  const saved = await store().deleteLead(id);
+  const error = asError(saved);
+  if (error) redirect(`/admin/leads?error=${encodeURIComponent(error.error)}`);
+  await store().audit({
+    actorId: session.mode === "remote" ? session.userId : null,
+    action: "delete-lead",
+    resource: "leads",
+    recordId: id,
+  });
+  refresh(["/admin/leads"]);
+  redirect("/admin/leads?aviso=eliminado");
+}
+
 export async function createLead(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   if (!site.modules.leads.enabled) return { ok: false, error: "El formulario de contacto no está activo." };
   if (String(formData.get("company") ?? "").trim()) redirect("/contacto?enviado=1");

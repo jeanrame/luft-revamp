@@ -187,6 +187,14 @@ export const remoteStore = {
     return { ok: true as const };
   },
 
+  async deleteLead(id: string) {
+    const supabase = await client();
+    const { data, error } = await supabase.from("cms_leads").delete().eq("id", id).select("id");
+    if (error) return { ok: false as const, error: message(error, "No se pudo eliminar el mensaje.") };
+    if (!data?.length) return { ok: false as const, error: "No se pudo eliminar el mensaje." };
+    return { ok: true as const };
+  },
+
   async listMedia() {
     const supabase = await client();
     const { data } = await supabase.from("cms_media").select("*").order("created_at", { ascending: false }).limit(200);

@@ -160,6 +160,15 @@ export const localStore = {
     await write(data);
   },
 
+  async deleteLead(id: string) {
+    const data = await read();
+    const next = data.leads.filter((item) => item.id !== id);
+    if (next.length === data.leads.length) return { ok: false as const, error: "Ese mensaje ya no existe." };
+    data.leads = next;
+    await write(data);
+    return { ok: true as const };
+  },
+
   async listMedia() {
     const data = await read();
     return [...data.media].sort((a, b) => b.createdAt.localeCompare(a.createdAt));

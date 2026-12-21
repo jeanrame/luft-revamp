@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setLeadStatus } from "@/app/admin/content-actions";
+import { DeleteLeadButton } from "@/components/admin/delete-lead-button";
 import { ButtonLink, EmptyState, PageHeader, cn } from "@/components/admin/ui";
 import { leadFieldRows, parseLeadMessage } from "@/cms/lead-details";
 import { site } from "@/cms/config";
@@ -113,7 +114,7 @@ export default async function LeadsPage() {
     <>
       <PageHeader
         title="Mensajes"
-        description="Llegan desde el formulario de contacto. El semáforo marca nuevo, en proceso o cerrado."
+        description="Llegan desde el formulario de contacto. El semáforo marca nuevo, en proceso o cerrado. Eliminar sirve para limpiar los de prueba."
         actions={<ButtonLink href="/admin/leads/csv" variant="outline">Descargar CSV</ButtonLink>}
       />
       {!leads.length ? (
@@ -133,6 +134,11 @@ export default async function LeadsPage() {
                 <LeadSignal id={lead.id} name={lead.name} status={lead.status} editable={editable} />
               </div>
               <LeadFields message={lead.message} />
+              {editable ? (
+                <div className="mt-4 flex justify-end">
+                  <DeleteLeadButton id={lead.id} name={lead.name} />
+                </div>
+              ) : null}
             </li>
           ))}
         </ul>
