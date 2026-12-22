@@ -1,26 +1,17 @@
 "use server";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireSession } from "@/cms/session";
 import { store } from "@/cms/store";
 import type { Role } from "@/cms/text";
 import type { ActionResult } from "@/cms/validate";
+import { createStaffAccessLink, sendStaffInvite } from "@/lib/cms/invite";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { hasServiceRole } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const ROLES = new Set<Role>(["viewer", "editor", "admin"]);
-
-async function origin() {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (configured) return configured.replace(/\/$/, "");
-  const headerList = await headers();
-  const host = headerList.get("x-forwarded-host") ?? headerList.get("host") ?? "localhost:3000";
-  const proto = headerList.get("x-forwarded-proto") ?? "http";
-  return `${proto}://${host}`;
-}
 
 export async function inviteUser(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   const session = await requireSession();
@@ -36,18 +27,14 @@ export async function inviteUser(_prev: ActionResult | null, formData: FormData)
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Escribe un correo válido." };
   if (!ROLES.has(role as Role)) return { ok: false, error: "Elige un rol." };
 
-  const admin = createSupabaseAdminClient();
-  const { data: existing } = await admin.from("cms_profiles").select("id").eq("email", email).maybeSingle();
-  let userId = (existing as { id: string } | null)?.id ?? null;
-  if (!userId) {
-    const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
-      data: { full_name: fullName },
-      redirectTo: `${await origin()}/admin/auth/callback`,
-    });
-    if (error || !data.user) return { ok: false, error: error?.message ?? "No se pudo enviar la invitación." };
-    userId = data.user.id;
+  let userId = "";
+  try {
+    userId = await sendStaffInvite(email, fullName);
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "No se pudo enviar la invitación." };
   }
 
+  const admin = createSupabaseAdminClient();
   const { error } = await admin.from("cms_profiles").upsert({
     id: userId,
     email,
@@ -59,6 +46,40 @@ export async function inviteUser(_prev: ActionResult | null, formData: FormData)
   await store().audit({ actorId: session.userId, action: "invite", resource: "users", recordId: userId });
   revalidatePath("/admin/usuarios");
   return { ok: true };
+}
+
+export async function resendInvite(formData: FormData) {
+  const session = await requireSession();
+  if (session.role !== "admin" || session.mode !== "remote") redirect("/admin/usuarios");
+  if (!hasServiceRole()) redirect(`/admin/usuarios?error=${encodeURIComponent("Falta la clave de servicio en el servidor para reenviar invitaciones.")}`);
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const admin = createSupabaseAdminClient();
+  const { data } = await admin.from("cms_profiles").select("id, full_name").eq("email", email).maybeSingle();
+  const profile = data as { id: string; full_name: string } | null;
+  if (!profile) redirect(`/admin/usuarios?error=${encodeURIComponent("Ese correo no está en el equipo.")}`);
+  try {
+    await sendStaffInvite(email, profile.full_name);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "No se pudo reenviar la invitación.";
+    redirect(`/admin/usuarios?error=${encodeURIComponent(message)}`);
+  }
+  revalidatePath("/admin/usuarios");
+  redirect("/admin/usuarios?aviso=invitado");
+}
+
+export async function staffAccessLink(email: string): Promise<{ link: string } | { error: string }> {
+  const session = await requireSession();
+  if (session.role !== "admin" || session.mode !== "remote") return { error: "Solo un administrador puede crear el enlace." };
+  if (!hasServiceRole()) return { error: "Falta la clave de servicio en el servidor para crear el enlace." };
+  const normalized = email.trim().toLowerCase();
+  const admin = createSupabaseAdminClient();
+  const { data } = await admin.from("cms_profiles").select("id").eq("email", normalized).maybeSingle();
+  if (!data) return { error: "Ese correo no está en el equipo." };
+  try {
+    return { link: await createStaffAccessLink(normalized) };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "No se pudo crear el enlace." };
+  }
 }
 
 export async function updateUser(formData: FormData) {

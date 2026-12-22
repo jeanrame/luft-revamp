@@ -10,6 +10,7 @@ const COPY: Record<string, string> = {
   eliminado: "Listo. Se eliminó.",
   mensaje: "Listo. El mensaje se actualizó.",
   usuario: "Listo. El usuario se actualizó.",
+  invitado: "Invitación enviada. Al abrir el enlace, esa persona elige su contraseña.",
 };
 
 export function AdminToast() {

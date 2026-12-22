@@ -1,12 +1,22 @@
 "use client";
 
 import { useActionState } from "react";
-import { inviteUser, updateUser } from "@/app/admin/team-actions";
+import { inviteUser, resendInvite, updateUser } from "@/app/admin/team-actions";
+import { AccessLinkButton } from "@/components/admin/access-link-button";
 import { ROLE_LABELS, type Role } from "@/cms/text";
 import type { StaffUser } from "@/cms/types";
 import { Button, FieldShell, Input, Notice, Select } from "@/components/admin/ui";
 
-export function UsersManager({ users, local }: { users: StaffUser[]; local: boolean }) {
+export function UsersManager({
+  users,
+  pendingInvites,
+  local,
+}: {
+  users: StaffUser[];
+  pendingInvites: string[];
+  local: boolean;
+}) {
+  const waiting = new Set(pendingInvites);
   const [state, action, pending] = useActionState(inviteUser, null);
 
   return (
@@ -34,7 +44,7 @@ export function UsersManager({ users, local }: { users: StaffUser[]; local: bool
           </div>
         ) : null}
         {state && !state.ok ? <div className="md:col-span-2"><Notice tone="red">{state.error}</Notice></div> : null}
-        {state?.ok ? <div className="md:col-span-2"><Notice tone="green">Invitación lista. Si el correo ya tenía cuenta, se actualizó su rol.</Notice></div> : null}
+        {state?.ok ? <div className="md:col-span-2"><Notice tone="green">Invitación enviada. Al abrir el enlace, esa persona elige su contraseña.</Notice></div> : null}
       </form>
 
       {users.length ? (
@@ -44,6 +54,16 @@ export function UsersManager({ users, local }: { users: StaffUser[]; local: bool
               <div>
                 <p className="text-sm font-medium text-zinc-900">{user.fullName || user.email}</p>
                 <p className="text-xs text-zinc-500">{user.email}</p>
+                {waiting.has(user.email.toLowerCase()) ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-amber-700">Invitación pendiente</span>
+                    <form action={resendInvite}>
+                      <input type="hidden" name="email" value={user.email} />
+                      <Button type="submit" variant="outline" size="sm">Reenviar</Button>
+                    </form>
+                    <AccessLinkButton email={user.email} />
+                  </div>
+                ) : null}
               </div>
               <form action={updateUser} className="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="id" value={user.id} />
