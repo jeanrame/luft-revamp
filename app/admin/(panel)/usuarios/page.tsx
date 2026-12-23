@@ -38,7 +38,7 @@ export default async function UsersPage() {
     <>
       <PageHeader
         title="Usuarios"
-        description="Las cuentas entran por invitación. Al abrir el enlace, esa persona elige su contraseña."
+        description="Las cuentas entran por invitación. Mientras no elijan contraseña, puedes reenviar el correo o copiar el enlace."
       />
       <UsersManager users={users} pendingInvites={pending} local={!isSupabaseConfigured} />
     </>

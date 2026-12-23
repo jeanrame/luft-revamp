@@ -77,7 +77,7 @@ export async function sendStaffInvite(email: string, fullName = "") {
   const name = fullName.trim();
   const invited = await admin.auth.admin.inviteUserByEmail(email, {
     redirectTo,
-    data: name ? { full_name: name } : undefined,
+    data: { ...(name ? { full_name: name } : {}), cms_password_set: false },
   });
   if (!invited.error && invited.data.user) return invited.data.user.id;
 
@@ -86,9 +86,14 @@ export async function sendStaffInvite(email: string, fullName = "") {
 
   const existing = await findAuthUser(email);
   if (!existing) throw new Error("Ese correo ya tiene cuenta, pero no se encontró.");
-  if (name) {
+  const passwordSet = existing.user_metadata?.cms_password_set === true;
+  if (name || !passwordSet) {
     await admin.auth.admin.updateUserById(existing.id, {
-      user_metadata: { ...existing.user_metadata, full_name: name },
+      user_metadata: {
+        ...existing.user_metadata,
+        ...(name ? { full_name: name } : {}),
+        ...(passwordSet ? {} : { cms_password_set: false }),
+      },
     });
   }
   const magic = await admin.auth.signInWithOtp({
@@ -103,6 +108,12 @@ export type StaffPresence = {
   accepted: boolean;
 };
 
+function inviteAccepted(user: { last_sign_in_at?: string | null; user_metadata?: { cms_password_set?: unknown } }) {
+  if (user.user_metadata?.cms_password_set === true) return true;
+  if (user.user_metadata?.cms_password_set === false) return false;
+  return Boolean(user.last_sign_in_at);
+}
+
 export async function staffPresence(emails: string[]) {
   const admin = adminClient();
   if (!admin || emails.length === 0) return null;
@@ -116,7 +127,7 @@ export async function staffPresence(emails: string[]) {
     for (const user of listed.data.users) {
       const email = user.email?.toLowerCase();
       if (!email || !wanted.has(email)) continue;
-      found.set(email, { accepted: Boolean(user.last_sign_in_at) });
+      found.set(email, { accepted: inviteAccepted(user) });
     }
     if (listed.data.users.length < 200 || found.size === wanted.size) break;
   }

@@ -56,7 +56,7 @@ export function UsersManager({
                 <p className="text-xs text-zinc-500">{user.email}</p>
                 {waiting.has(user.email.toLowerCase()) ? (
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-amber-700">Invitación pendiente</span>
+                    <span className="text-xs text-amber-700">Falta elegir contraseña</span>
                     <form action={resendInvite}>
                       <input type="hidden" name="email" value={user.email} />
                       <Button type="submit" variant="outline" size="sm">Reenviar</Button>

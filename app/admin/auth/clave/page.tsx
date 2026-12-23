@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { PasswordForm } from "@/app/admin/auth/clave/password-form";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -10,6 +11,7 @@ export const metadata: Metadata = { title: "Elige tu contraseña" };
 
 export default async function ChoosePasswordPage() {
   if (!isSupabaseConfigured) redirect("/admin/login");
+  await connection();
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user?.email) redirect("/admin/login?error=enlace");

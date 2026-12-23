@@ -87,7 +87,10 @@ export async function setPassword(_prev: ActionResult | null, formData: FormData
   const { data } = await supabase.auth.getUser();
   if (!data.user) return { ok: false, error: "El enlace venció. Pide que te lo reenvíen desde Usuarios." };
 
-  const { error } = await supabase.auth.updateUser({ password });
+  const { error } = await supabase.auth.updateUser({
+    password,
+    data: { cms_password_set: true },
+  });
   if (error) {
     const text = error.message.toLowerCase();
     if (text.includes("weak") || text.includes("length") || text.includes("at least") || text.includes("short")) {
