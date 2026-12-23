@@ -6,12 +6,22 @@ import { requireSession } from "@/cms/session";
 import { store } from "@/cms/store";
 import type { Role } from "@/cms/text";
 import type { ActionResult } from "@/cms/validate";
-import { createStaffAccessLink, sendStaffInvite } from "@/lib/cms/invite";
+import { createStaffAccessLink, revokeStaffAuth, sendStaffInvite } from "@/lib/cms/invite";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { hasServiceRole } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const ROLES = new Set<Role>(["viewer", "editor", "admin"]);
+
+async function keepOneAdmin(userId: string, nextIsAdmin: boolean) {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.from("cms_profiles").select("id, role, active");
+  const people = (data ?? []) as { id: string; role: Role; active: boolean }[];
+  const others = people.some((person) => person.id !== userId && person.role === "admin" && person.active);
+  if (!others && !nextIsAdmin) {
+    redirect(`/admin/usuarios?error=${encodeURIComponent("Tiene que quedar al menos un administrador activo.")}`);
+  }
+}
 
 export async function inviteUser(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   const session = await requireSession();
@@ -92,9 +102,44 @@ export async function updateUser(formData: FormData) {
   if (userId === session.userId && (role !== "admin" || !active)) {
     redirect(`/admin/usuarios?error=${encodeURIComponent("No puedes quitarte el acceso de administrador.")}`);
   }
+  await keepOneAdmin(userId, role === "admin" && active);
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.from("cms_profiles").update({ role, active }).eq("id", userId);
   if (error) redirect(`/admin/usuarios?error=${encodeURIComponent("No se pudo actualizar el usuario.")}`);
   await store().audit({ actorId: session.userId, action: "update-user", resource: "users", recordId: userId });
   redirect("/admin/usuarios?aviso=usuario");
+}
+
+export async function removeUser(formData: FormData) {
+  const session = await requireSession();
+  if (session.role !== "admin" || session.mode !== "remote") redirect("/admin/usuarios");
+  if (!hasServiceRole()) {
+    redirect(`/admin/usuarios?error=${encodeURIComponent("Falta la clave de servicio en el servidor para quitar el acceso.")}`);
+  }
+  const userId = String(formData.get("id") ?? "");
+  if (!userId) redirect("/admin/usuarios");
+  if (userId === session.userId) {
+    redirect(`/admin/usuarios?error=${encodeURIComponent("No puedes quitar tu propio acceso.")}`);
+  }
+  await keepOneAdmin(userId, false);
+
+  const admin = createSupabaseAdminClient();
+  const { data } = await admin.from("cms_profiles").select("id, email").eq("id", userId).maybeSingle();
+  const profile = data as { id: string; email: string } | null;
+  if (!profile) redirect(`/admin/usuarios?error=${encodeURIComponent("Esa persona ya no está en el equipo.")}`);
+
+  try {
+    await revokeStaffAuth(profile.id);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "No se pudo quitar el acceso.";
+    redirect(`/admin/usuarios?error=${encodeURIComponent(message)}`);
+  }
+
+  const removed = await admin.from("cms_profiles").delete().eq("id", profile.id);
+  if (removed.error) {
+    redirect(`/admin/usuarios?error=${encodeURIComponent("Se cerró su cuenta de acceso, pero sigue en la lista. Vuelve a pulsar Eliminar.")}`);
+  }
+  await store().audit({ actorId: session.userId, action: "remove-user", resource: "users", recordId: profile.id });
+  revalidatePath("/admin/usuarios");
+  redirect("/admin/usuarios?aviso=quitado");
 }

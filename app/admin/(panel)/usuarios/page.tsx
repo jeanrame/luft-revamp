@@ -40,7 +40,12 @@ export default async function UsersPage() {
         title="Usuarios"
         description="Las cuentas entran por invitación. Mientras no elijan contraseña, puedes reenviar el correo o copiar el enlace."
       />
-      <UsersManager users={users} pendingInvites={pending} local={!isSupabaseConfigured} />
+      <UsersManager
+        users={users}
+        pendingInvites={pending}
+        currentUserId={session.userId}
+        local={!isSupabaseConfigured}
+      />
     </>
   );
 }

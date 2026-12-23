@@ -49,6 +49,7 @@ export async function signIn(_prev: ActionResult | null, formData: FormData): Pr
       options: { shouldCreateUser: false, emailRedirectTo: `${await origin()}/admin/auth/callback` },
     });
     if (error && error.status === 429) return { ok: false, error: "Demasiados intentos. Espera unos minutos." };
+    if (error) return { ok: false, error: "No se pudo enviar el código. Espera unos minutos o pide un enlace desde Usuarios." };
     return { ok: true };
   }
 

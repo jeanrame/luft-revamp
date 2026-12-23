@@ -159,3 +159,10 @@ export async function createStaffAccessLink(email: string) {
   }
   throw new Error(lastError);
 }
+
+export async function revokeStaffAuth(userId: string) {
+  const admin = adminClient();
+  if (!admin) throw new Error("El servidor no puede quitar el acceso todavía.");
+  const removed = await admin.auth.admin.deleteUser(userId, false);
+  if (removed.error) throw new Error("No se pudo quitar la cuenta. Sigue pudiendo entrar.");
+}
